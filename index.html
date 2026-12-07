@@ -1228,54 +1228,92 @@ App.newTransaction=type=>{
 };
 App.delTransaction=id=>{confirmModal('Excluir lançamento?',async()=>{await dbDel('transactions',id);await reloadData();toast('Excluído.');render();},true);};
 
-/* ============ IA (fallback entre modelos gratuitos) ============ */
+/* ============ IA (AI Horde) ============ */
 routes.ia=async()=>{
-  const apiKey=await getSetting('geminiKey','');
+  const apiKey='aI4v7fwUdpbwzIQ10nhipg';
   $('#view').innerHTML=`
   <div class="page-head"><div><h2>Assistente IA</h2><p>Consulta técnica e comercial.</p></div></div>
-  <div class="card"><div class="field"><label>Chave API Gemini</label><input id="ia-key" type="password" value="${esc(apiKey)}"><span class="hint">aistudio.google.com/app/apikey</span></div>
-  <button class="btn btn-ghost btn-sm mb" id="ia-save">Salvar chave</button>
-  <div class="chat-log" id="chat-log"><div class="chat-msg bot">Olá! Configure a chave Gemini para respostas reais.</div></div>
+  <div class="card">
+  <div class="toolbar" style="align-items:end;margin-bottom:14px">
+    <div class="field" style="flex:1;min-width:220px;margin:0"><label for="ia-model">Modelo de IA</label><select id="ia-model"><option value="">Carregando modelos…</option></select></div>
+    <button class="btn btn-ghost btn-sm" id="ia-refresh" type="button">${ico('external')} Atualizar IAs</button>
+    <span class="hint" id="ia-model-status" role="status">Buscando modelos disponíveis…</span>
+  </div>
+  <div class="chat-log" id="chat-log"><div class="chat-msg bot">Olá! Posso ajudar com dúvidas técnicas e comerciais. Escolha um modelo ou deixe em automático. A disponibilidade pode mudar na AI Horde.</div></div>
   <div class="chat-input"><textarea id="chat-in" placeholder="Pergunte…"></textarea><button class="btn btn-primary" id="chat-send">${ico('share')} Enviar</button></div></div>`;
-  const log=$('#chat-log');
-  $('#ia-save').onclick=async()=>{await setSetting('geminiKey',$('#ia-key').value.trim());toast('Chave salva.');};
+  const log=$('#chat-log'),modelSelect=$('#ia-model'),modelStatus=$('#ia-model-status'),refreshButton=$('#ia-refresh');
+  const clientAgent='eletricista-pro:2.3:unknown';
+  let availableModels=[];
+  const getModels=async()=>{
+    const response=await fetchWithTimeout('https://aihorde.net/api/v2/status/models?type=text&chat=true',{headers:{'Client-Agent':clientAgent}},25000);
+    if(!response.ok)throw new Error(`Falha ao atualizar modelos (${response.status}).`);
+    const data=await response.json();
+    return (Array.isArray(data)?data:[]).filter(m=>m&&m.name&&m.chat&&Number(m.chat.workers||0)>0)
+      .sort((a,b)=>(Number(b.chat.workers)||0)-(Number(a.chat.workers)||0)||(Number(a.eta)||0)-(Number(b.eta)||0));
+  };
+  const refreshModels=async()=>{
+    refreshButton.disabled=true;modelStatus.textContent='Atualizando modelos…';
+    try{
+      const preferred=modelSelect.value||await getSetting('hordeModel','');
+      availableModels=await getModels();
+      modelSelect.innerHTML='<option value="">Automático — qualquer modelo disponível</option>'+availableModels.map(m=>`<option value="${esc(m.name)}">${esc(m.name)} · ${Number(m.chat.workers)||0} disponíveis · fila ~${Number(m.eta)||0}s</option>`).join('');
+      const stillAvailable=availableModels.some(m=>m.name===preferred);
+      modelSelect.value=stillAvailable?preferred:'';
+      await setSetting('hordeModel',modelSelect.value);
+      modelStatus.textContent=availableModels.length?`${availableModels.length} modelos de conversa disponíveis`:'Nenhum modelo online agora';
+      if(preferred&&!stillAvailable)modelStatus.textContent+=' · o modelo anterior saiu da lista; selecione outro';
+    }catch(err){modelStatus.textContent=err.message||'Não foi possível atualizar os modelos.';if(!availableModels.length)modelSelect.innerHTML='<option value="">Não foi possível carregar modelos</option>';}
+    finally{refreshButton.disabled=false;}
+  };
+  modelSelect.onchange=async()=>{await setSetting('hordeModel',modelSelect.value);};
+  refreshButton.onclick=refreshModels;
+  await refreshModels();
   $('#chat-send').onclick=async()=>{
     const q=$('#chat-in').value.trim();if(!q)return;
-    const key=await getSetting('geminiKey','');
+    const key=apiKey;
     log.innerHTML+=`<div class="chat-msg user">${esc(q)}</div>`;$('#chat-in').value='';log.scrollTop=log.scrollHeight;
-    if(!key){log.innerHTML+=`<div class="chat-msg bot">Sem chave API, não posso gerar respostas. Configure acima.</div>`;return;}
     const loadId='ia-load-'+Date.now();
-    log.innerHTML+=`<div class="chat-msg bot" id="${loadId}">Pensando…</div>`;log.scrollTop=log.scrollHeight;
-
-    // FALLBACK: 4 modelos gratuitos em ordem de capacidade
-    const models=['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-2.5-flash-lite'];
-    let lastError='Nenhum modelo respondeu.';
-
-    for(const model of models){
-      try{
-        const response=await fetchWithTimeout(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-          {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
-           body:JSON.stringify({contents:[{role:'user',parts:[{text:`Você é um assistente para eletricistas. Responda de forma técnica e objetiva, sempre lembrando que não substitui projeto/responsabilidade técnica. Pergunta: ${q}`}]}]})},
-          25000
-        );
-
-        // 503 = modelo sobrecarregado → tenta o próximo
-        if(response.status===503){
-          lastError=`${model} sobrecarregado, tentando próximo...`;
-          document.getElementById(loadId).textContent=lastError;
-          continue;
-        }
-
-        if(!response.ok){const errText=await response.text();throw new Error(`${model}: ${response.status} - ${errText.slice(0,150)}`);}
-
-        const j=await response.json();
-        const txt=j.candidates?.[0]?.content?.parts?.[0]?.text||'Sem resposta do modelo.';
-        document.getElementById(loadId).textContent=txt;log.scrollTop=log.scrollHeight;return;
-      }catch(err){lastError=err.message;}
-    }
-    const el=document.getElementById(loadId);if(el)el.textContent=`Erro em todos os modelos. Último: ${lastError}`;
-    log.scrollTop=log.scrollHeight;
+    log.innerHTML+=`<div class="chat-msg bot" id="${loadId}">Atualizando disponibilidade dos modelos…</div>`;log.scrollTop=log.scrollHeight;
+    const setStatus=t=>{const e=document.getElementById(loadId);if(e)e.textContent=t;};
+    const headers={'Content-Type':'application/json','apikey':key,'Client-Agent':clientAgent};
+    try{
+      const models=await getModels();availableModels=models;
+      if(!models.length)throw new Error('Não há modelos de conversa online na AI Horde neste momento. Tente atualizar mais tarde.');
+      const selected=modelSelect.value;
+      let payloadModel;
+      if(selected){
+        if(!models.some(m=>m.name===selected))throw new Error('O modelo escolhido não está mais online. Clique em “Atualizar IAs” e escolha um modelo disponível.');
+        payloadModel={model:selected};
+      }else{
+        payloadModel={models:models.slice(0,5).map(m=>m.name)};
+      }
+      setStatus(`Enviando para ${selected||'um dos modelos disponíveis'} na AI Horde…`);
+      const submitResponse=await fetchWithTimeout('https://aihorde.net/api/v2/generate/chat/async',{
+        method:'POST',headers,
+        body:JSON.stringify({...payloadModel,messages:[
+          {role:'system',content:'Você é um assistente para eletricistas. Responda em português, de forma técnica e objetiva, lembrando que sua orientação não substitui projeto, normas aplicáveis nem responsabilidade técnica.'},
+          {role:'user',content:q}
+        ],max_tokens:512,horde:{availability_mode:'wait',context_fit:'truncate_oldest'}})
+      },30000);
+      if(!submitResponse.ok){let detail='';try{const er=await submitResponse.json();detail=er.message||er.msg||er.errors&&JSON.stringify(er.errors)||'';}catch{}throw new Error(`AI Horde recusou a solicitação (${submitResponse.status})${detail?': '+detail:''}.`);}
+      const submitted=await submitResponse.json();if(!submitted.id)throw new Error('A AI Horde não retornou o identificador da solicitação.');
+      const began=Date.now();let status=null;
+      while(Date.now()-began<180000){
+        setStatus(`Na fila da AI Horde${selected?' · '+selected:''}; aguardando resposta…`);
+        await new Promise(resolve=>setTimeout(resolve,2500));
+        const statusResponse=await fetchWithTimeout(`https://aihorde.net/api/v2/generate/chat/status/${encodeURIComponent(submitted.id)}`,{headers:{'Client-Agent':clientAgent}},20000);
+        if(statusResponse.status===404)throw new Error('A solicitação expirou antes de ser processada. Tente enviar novamente.');
+        if(!statusResponse.ok)throw new Error(`Falha ao consultar a fila (${statusResponse.status}).`);
+        status=await statusResponse.json();
+        if(status.faulted)throw new Error(status.fault_reason||'A geração falhou na AI Horde.');
+        if(status.done)break;
+        if(status.is_possible===false&&Number(status.eligible_workers||0)===0)throw new Error('Nenhum modelo online consegue atender esta solicitação agora. Tente atualizar a lista ou escolher outro modelo.');
+      }
+      if(!status||!status.done)throw new Error('A fila demorou mais de 3 minutos. Tente novamente mais tarde.');
+      const txt=status.generations?.find(g=>g?.message?.content)?.message?.content;
+      if(!txt)throw new Error('O modelo terminou, mas não retornou texto. Tente novamente.');
+      setStatus(txt);log.scrollTop=log.scrollHeight;
+    }catch(err){setStatus(`Erro na AI Horde: ${err.message||'falha de conexão.'}`);log.scrollTop=log.scrollHeight;}
   };
 };
 
