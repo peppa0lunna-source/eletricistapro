@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eletricista Pro — Gestão e Orçamentos</title>
+<style>
+:root{
+  --bg:#eef3f8;--surface:#fff;--surface-2:#f2f6fa;--surface-3:#e7eef6;
+  --text:#1b2836;--muted:#5d6e80;--line:#d9e2ec;
+  --primary:#14467a;--primary-2:#0d3358;--primary-soft:#e3edf7;
+  --accent:#ffb800;--accent-2:#f0a500;--accent-soft:#fff4d6;
+  --danger:#c0392b;--danger-soft:#fdecea;
+  --success:#1c8a55;--success-soft:#e4f5ec;
+  --info:#2563a8;--info-soft:#e7f0fa;
+  --warning:#b9770e;--warning-soft:#fdf3e0;
+  --shadow:0 2px 10px rgba(20,50,90,.08);
+  --shadow-lg:0 10px 34px rgba(20,50,90,.18);
+  --radius:14px;--radius-sm:9px;
+  --sidebar-w:248px;--sidebar-w-collapsed:72px;
+  --font:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+html[data-theme="dark"]{
+  --bg:#0d1520;--surface:#162131;--surface-2:#1c2a3e;--surface-3:#243650;
+  --text:#e9eff6;--muted:#9aabbf;--line:#2b3d57;
+  --primary:#3f83c9;--primary-2:#2f68a3;--primary-soft:#1d3350;
+  --accent:#ffc531;--accent-2:#f5b301;--accent-soft:#3a3218;
+  --danger:#e06c5f;--danger-soft:#3a2020;
+  --success:#4cc38a;--success-soft:#16301f;
+  --info:#66a8e0;--info-soft:#182c42;
+  --warning:#f0b25a;--warning-soft:#33270f;
+  --shadow:0 2px 10px rgba(0,0,0,.35);--shadow-lg:0 10px 34px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+a{color:var(--info);text-decoration:none}
+h1,h2,h3,h4{font-weight:600;line-height:1.3}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+#app{display:flex;min-height:100vh}
+#sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,var(--primary-2),var(--primary) 55%,#1a568f);color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;transition:width .22s;flex-shrink:0;overflow:hidden}
+#sidebar.collapsed{width:var(--sidebar-w-collapsed)}
+.brand{display:flex;align-items:center;gap:12px;padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.14)}
+.brand .logo{width:42px;height:42px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand .logo svg{width:24px;height:24px;color:#1b2836}
+.brand-text b{display:block;font-size:15px;letter-spacing:.4px}
+.brand-text span{display:block;font-size:11px;color:#cfe2f5;white-space:nowrap}
+#sidebar.collapsed .brand-text{display:none}
+.nav{flex:1;padding:12px 10px;overflow-y:auto}
+.nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:#a9c6e4;padding:12px 10px 6px}
+#sidebar.collapsed .nav-label{display:none}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#d8e6f5;cursor:pointer;margin-bottom:2px;white-space:nowrap}
+.nav-item svg{width:19px;height:19px;flex-shrink:0}
+.nav-item:hover{background:rgba(255,255,255,.09)}
+.nav-item.active{background:var(--accent);color:#1b2836;font-weight:600}
+#sidebar.collapsed .nav-item span{display:none}
+#sidebar.collapsed .nav-item{justify-content:center;padding:11px}
+.side-foot{padding:12px;border-top:1px solid rgba(255,255,255,.14);font-size:11px;color:#b8d2ea}
+#main{flex:1;min-width:0;display:flex;flex-direction:column}
+#topbar{display:flex;align-items:center;gap:12px;padding:12px 22px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+#topbar .menu-btn{background:var(--surface-2);border:1px solid var(--line);width:38px;height:38px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text)}
+#topbar .menu-btn svg{width:19px;height:19px}
+.topbar-title{font-weight:600;font-size:16px}
+.topbar-spacer{flex:1}
+.top-user{display:flex;align-items:center;gap:10px}
+.top-user .avatar{width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600}
+.top-user .meta b{font-size:13px;display:block}
+.top-user .meta span{font-size:11px;color:var(--muted)}
+.icon-btn{background:var(--surface-2);border:1px solid var(--line);width:38px;height:38px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text)}
+.icon-btn svg{width:18px;height:18px}
+#view{padding:22px;max-width:1320px;width:100%;margin:0 auto}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.page-head h2{font-size:21px}
+.page-head p{color:var(--muted);font-size:13px;margin-top:3px}
+.head-actions{display:flex;gap:10px;flex-wrap:wrap}
+.grid{display:grid;gap:16px}
+.kpi-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.card h3{font-size:14px;margin-bottom:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.kpi{display:flex;flex-direction:column;gap:8px}
+.kpi .k-top{display:flex;align-items:center;justify-content:space-between}
+.kpi .k-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.kpi .k-ico svg{width:20px;height:20px}
+.kpi .k-label{font-size:12.5px;color:var(--muted)}
+.kpi .k-value{font-size:22px;font-weight:700;letter-spacing:-.3px}
+.ico-blue{background:var(--primary-soft);color:var(--primary)}
+.ico-yellow{background:var(--accent-soft);color:var(--accent-2)}
+.ico-green{background:var(--success-soft);color:var(--success)}
+.ico-red{background:var(--danger-soft);color:var(--danger)}
+.ico-info{background:var(--info-soft);color:var(--info)}
+.ico-warn{background:var(--warning-soft);color:var(--warning)}
+.two-col{grid-template-columns:1fr 1fr}
+.quick-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.quick{display:flex;gap:14px;align-items:center;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.quick:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.quick .k-ico{width:46px;height:46px;border-radius:13px}
+.quick b{display:block;font-size:14px}
+.quick span{font-size:12px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:10px;padding:9px 15px;font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.btn svg{width:16px;height:16px}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-accent{background:var(--accent);color:#231c05}
+.btn-ghost{background:var(--surface-2);color:var(--text);border-color:var(--line)}
+.btn-danger{background:var(--danger-soft);color:var(--danger)}
+.btn-success{background:var(--success);color:#fff}
+.btn-warn{background:var(--warning-soft);color:var(--warning);border-color:var(--warning)}
+.btn-sm{padding:6px 11px;font-size:12.5px;border-radius:8px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius-sm)}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--surface)}
+.tbl th,.tbl td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th{background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--surface-2)}
+.tbl td.num,.tbl th.num{text-align:right}
+.tbl .actions{display:flex;gap:6px;justify-content:flex-end}
+.cell-main{font-weight:600}
+.cell-sub{font-size:12px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-new{background:var(--info-soft);color:var(--info)}
+.b-wait{background:var(--warning-soft);color:var(--warning)}
+.b-ok{background:var(--success-soft);color:var(--success)}
+.b-sched{background:var(--primary-soft);color:var(--primary)}
+.b-run{background:var(--accent-soft);color:var(--accent-2)}
+.b-mat{background:#efe7fb;color:#7247b8}
+.b-done{background:var(--success-soft);color:var(--success)}
+.b-cancel{background:var(--danger-soft);color:var(--danger)}
+.b-gray{background:var(--surface-3);color:var(--muted)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 13px}
+.search svg{width:16px;height:16px;color:var(--muted)}
+.search input{border:none;background:transparent;outline:none;width:100%}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
+.field label{font-size:12.5px;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:9px 12px;outline:none;color:var(--text)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.field textarea{resize:vertical;min-height:74px}
+.field .hint{font-size:11.5px;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 16px}
+.form-grid .full{grid-column:1/-1}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:99px;padding:4px 11px;font-size:12px;margin:2px 4px 2px 0;cursor:pointer;color:var(--text)}
+.chip.active{background:var(--primary-soft);border-color:var(--primary);color:var(--primary);font-weight:600}
+.modal-overlay{position:fixed;inset:0;background:rgba(10,22,38,.55);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:30px 16px;overflow-y:auto}
+.modal{background:var(--surface);border-radius:16px;width:100%;max-width:760px;box-shadow:var(--shadow-lg)}
+.modal.wide{max-width:1020px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
+.modal-head h3{font-size:16px}
+.modal-body{padding:20px 22px;max-height:70vh;overflow-y:auto}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:15px 22px;border-top:1px solid var(--line);flex-wrap:wrap}
+.modal-close{background:var(--surface-2);border:1px solid var(--line);width:32px;height:32px;border-radius:9px;cursor:pointer;color:var(--text)}
+.alert{display:flex;gap:11px;padding:13px 15px;border-radius:11px;font-size:13px;margin-bottom:14px}
+.alert svg{width:18px;height:18px;flex-shrink:0;margin-top:1px}
+.alert-info{background:var(--info-soft);color:var(--info)}
+.alert-warn{background:var(--warning-soft);color:var(--warning)}
+.alert-danger{background:var(--danger-soft);color:var(--danger)}
+.alert-success{background:var(--success-soft);color:var(--success)}
+.empty{text-align:center;padding:42px 20px;color:var(--muted)}
+.empty svg{width:46px;height:46px;opacity:.35;margin-bottom:10px}
+.empty b{display:block;color:var(--text);margin-bottom:4px}
+.list-item{display:flex;align-items:center;gap:13px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--surface)}
+.list-item .li-main{flex:1;min-width:0}
+.list-item .li-main b{display:block}
+.list-item .li-main span{font-size:12.5px;color:var(--muted)}
+.chart-box{position:relative;height:240px}
+.muted{color:var(--muted)}
+.mono{font-variant-numeric:tabular-nums}
+.mt{margin-top:14px}.mb{margin-bottom:14px}
+.divider{height:1px;background:var(--line);margin:16px 0}
+.summary-box{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+.summary-row{display:flex;justify-content:space-between;padding:6px 0;font-size:13.5px}
+.summary-row.total{border-top:1px dashed var(--line);margin-top:8px;padding-top:11px;font-weight:700}
+.summary-row.big{font-size:17px;font-weight:800;color:var(--primary)}
+.chat-log{display:flex;flex-direction:column;gap:12px;max-height:50vh;overflow-y:auto;padding:6px 2px}
+.chat-msg{max-width:86%;padding:11px 14px;border-radius:14px;font-size:13.5px;white-space:pre-wrap;line-height:1.55}
+.chat-msg.user{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:4px}
+.chat-msg.bot{align-self:flex-start;background:var(--surface-2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.chat-input{display:flex;gap:10px;margin-top:12px}
+.chat-input textarea{flex:1;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:11px 13px;min-height:46px;resize:vertical;color:var(--text)}
+#toast-root{position:fixed;bottom:22px;right:22px;z-index:120;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--text);color:var(--bg);padding:12px 17px;border-radius:11px;box-shadow:var(--shadow-lg);font-size:13.5px;max-width:360px}
+.toast.ok{background:var(--success);color:#fff}
+.toast.err{background:var(--danger);color:#fff}
+#sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(10,22,38,.5);z-index:45}
+@media(max-width:920px){
+  #sidebar{position:fixed;z-index:50;left:0;top:0;transform:translateX(-100%)}
+  #sidebar.mobile-open{transform:none}
+  #sidebar.collapsed{width:var(--sidebar-w)}
+  #sidebar-overlay.show{display:block}
+  .two-col{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  #view{padding:15px}
+  .top-user .meta{display:none}
+}
+/* Banner de afiliado Mercado Livre */
+.affiliate-banner{margin:16px 22px 0;padding:15px 18px;border:1px solid #e6c85e;border-radius:14px;background:linear-gradient(112deg,#fff8dc 0%,#fff2b9 54%,#ffe88f 100%);box-shadow:0 5px 18px rgba(120,86,0,.10);display:flex;align-items:center;gap:15px;color:#253244;position:relative;overflow:hidden}
+.affiliate-banner:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:190px;top:-115px;background:rgba(255,255,255,.34);pointer-events:none}
+.affiliate-mark{width:46px;height:46px;border-radius:13px;background:#fff;color:#26364a;display:grid;place-items:center;flex:none;box-shadow:0 2px 7px rgba(30,45,60,.1)}
+.affiliate-mark svg{width:25px;height:25px}
+.affiliate-copy{min-width:0;flex:1;position:relative;z-index:1}
+.affiliate-eyebrow{font-size:10px;line-height:1.2;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#735300;margin-bottom:3px}
+.affiliate-title{font-size:15px;line-height:1.35;font-weight:750;color:#1c2b3c}
+.affiliate-text{font-size:12px;color:#5d5a4b;margin-top:2px}
+.affiliate-cta{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 15px;border-radius:10px;background:#ffe600;color:#242424!important;font-size:13px;font-weight:800;white-space:nowrap;box-shadow:0 3px 8px rgba(65,55,0,.12);transition:transform .15s,box-shadow .15s}
+.affiliate-cta:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(65,55,0,.18)}
+.affiliate-cta svg{width:15px;height:15px}
+.affiliate-disclosure{font-size:10px;color:#716c5b;white-space:nowrap}
+html[data-theme="dark"] .affiliate-banner{background:linear-gradient(112deg,#352f1d,#403719 54%,#514416);border-color:#766127;color:#f1ead0}
+html[data-theme="dark"] .affiliate-mark{background:#f2e7c2;color:#243246}
+html[data-theme="dark"] .affiliate-title{color:#fff6d5}
+html[data-theme="dark"] .affiliate-text,html[data-theme="dark"] .affiliate-disclosure{color:#d4cba9}
+@media(max-width:700px){.affiliate-banner{margin:11px 12px 0;padding:12px;gap:10px;flex-wrap:wrap}.affiliate-mark{width:40px;height:40px}.affiliate-copy{flex:1 1 calc(100% - 55px)}.affiliate-title{font-size:14px}.affiliate-text{font-size:11px}.affiliate-action{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-left:50px}.affiliate-cta{flex:1;min-height:44px;padding:9px 10px;font-size:12px}.affiliate-disclosure{font-size:9px;white-space:normal;text-align:right}}
+#print-area{display:none}
+@media print{.affiliate-banner{display:none!important}
+  #app,#toast-root,#modal-root,#sidebar-overlay{display:none!important}
+  body{background:#fff}
+  #print-area{display:block}
+  @page{size:A4;margin:14mm 13mm}
+}
+.pdoc{font-family:var(--font);color:#111827;font-size:12px}
+.pdoc .p-head{display:flex;justify-content:space-between;border-bottom:3px solid #14467a;padding-bottom:12px;margin-bottom:14px}
+.pdoc .p-logo{width:64px;height:64px;object-fit:contain;border-radius:10px}
+.pdoc .p-company b{font-size:17px;color:#14467a;display:block}
+.pdoc .p-company span{display:block;font-size:11px;color:#374151}
+.pdoc .p-title{text-align:right}
+.pdoc .p-title b{font-size:16px;letter-spacing:1px;color:#14467a}
+.pdoc .p-title span{font-size:11px;color:#374151;display:block}
+.pdoc .p-blocks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.pdoc .p-block{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px}
+.pdoc .p-block h4{font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;color:#14467a;margin-bottom:6px}
+.pdoc .p-block p{font-size:11.5px;margin:2px 0}
+.pdoc table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:11.5px}
+.pdoc th{background:#14467a;color:#fff;padding:7px 9px;text-align:left;font-size:10.5px;text-transform:uppercase}
+.pdoc td{padding:6px 9px;border-bottom:1px solid #e2e8f0}
+.pdoc td.r,.pdoc th.r{text-align:right}
+.pdoc .p-totals{margin-left:auto;width:330px;font-size:12px}
+.pdoc .p-terms{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-top:12px;font-size:11px}
+.pdoc .p-signs{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:34px}
+.pdoc .p-sign{text-align:center}
+.pdoc .p-sign .line{border-top:1px solid #111;margin-top:44px;padding-top:5px;font-size:11px}
+.pdoc .p-foot{margin-top:18px;font-size:9.5px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="logo" id="brand-logo"></div>
+      <div class="brand-text"><b>ELETRICISTA PRO</b><span>Gestão de Serviços e Orçamentos</span></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">v2.3 · Dados locais</div>
+  </aside>
+  <div id="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+  <div id="main">
+    <header id="topbar">
+      <button class="menu-btn" id="btn-menu" title="Menu"></button>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-spacer"></div>
+      <button class="icon-btn" id="btn-theme" title="Tema"></button>
+      <button class="icon-btn" id="btn-notif" title="Notificações"></button>
+      <div class="top-user">
+        <div class="avatar" id="top-avatar">—</div>
+        <div class="meta"><b id="top-name">Profissional</b><span id="top-role">Autônomo</span></div>
+      </div>
+    </header>
+    <section class="affiliate-banner" aria-label="Produto recomendado no Mercado Livre">
+      <div class="affiliate-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13h6L10 22l9.5-12h-6L13 2Z"/><path d="M4 5h3M17 19h3"/></svg></div>
+      <div class="affiliate-copy"><div class="affiliate-eyebrow">Seleção para profissionais</div><div class="affiliate-title">Confira este produto no Mercado Livre</div><div class="affiliate-text">Veja detalhes, preço e condições diretamente na página do vendedor.</div></div>
+      <div class="affiliate-action"><a class="affiliate-cta" href="https://meli.la/1PNEkkN" target="_blank" rel="sponsored nofollow noopener noreferrer" aria-label="Ver produto no Mercado Livre — link de afiliado">Ver produto no Mercado Livre <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a><span class="affiliate-disclosure">Link de afiliado · você pode apoiar este projeto</span></div>
+    </section>
+    <main id="view"></main>
+  </div>
+</div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<div id="print-area"></div>
+
+<script>
+'use strict';
+/* ============ UTIL ============ */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const nowISO=()=>new Date().toISOString();
+const fmtBRL=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0);
+const fmtNum=n=>new Intl.NumberFormat('pt-BR').format(Number(n)||0);
+const fmtDate=iso=>{if(!iso)return'—';const d=new Date(iso.length===10?iso+'T12:00:00':iso);return isNaN(d)?'—':d.toLocaleDateString('pt-BR');};
+function parseBRL(v){if(typeof v==='number')return v;const m=String(v??'').replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3})/g,'').replace(',','.');const n=parseFloat(m);return isNaN(n)?0:n;}
+function haversineKm(a,b,c,d){const R=6371,r=x=>x*Math.PI/180;const dLat=r(c-a),dLon=r(d-b);const h=Math.sin(dLat/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+function svgIcon(p){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;}
+const ICONS={
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>',
+ users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/>',
+ box:'<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/>',
+ tag:'<path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3.25H4a1 1 0 0 0-1 1v5.59a2 2 0 0 0 .59 1.41l9.58 9.58a2 2 0 0 0 2.82 0l4.6-4.6a2 2 0 0 0 0-2.82z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
+ map:'<path d="M9 3 3 5v16l6-2 6 2 6-2V3l-6 2-6-2z"/><path d="M9 3v16M15 5v16"/>',
+ wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.6 5.6L3 18l3 3 6.1-6.1a4 4 0 0 0 5.6-5.6l-2.8 2.8-2.1-.7-.7-2.1z"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M7 15v4M12 10v9M17 6v13"/>',
+ bot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M8 4h8"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/><path d="M9 18h6"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ edit:'<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+ trash:'<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+ print:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+ share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',
+ menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+ moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+ zap:'<path d="M13 2 3 14h7l-1 8 10-12h-7z"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 12v4"/>',
+ warn:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+ danger:'<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>',
+ external:'<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/>',
+ calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+ pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+ shield:'<path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z"/>',
+ money:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
+ copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+ route:'<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+ shop:'<path d="M3 9 5 3h14l2 6"/><path d="M4 9v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M9 21v-6h6v6"/>',
+ receipt:'<path d="M5 2h14v20l-2.5-1.5L14 22l-2-1.5L10 22l-2.5-1.5L5 22z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+ download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/>',
+ upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/>',
+};
+const ico=(n)=>svgIcon(ICONS[n]||ICONS.star);
+
+/* ============ NEGÓCIO ============ */
+const SERVICE_CATEGORIES=['Instalação elétrica residencial','Instalação elétrica comercial','Instalação elétrica industrial','Manutenção elétrica','Reforma elétrica','Troca de fiação','Instalação de tomadas','Instalação de interruptores','Instalação de luminárias','Instalação de disjuntores','Montagem de quadros elétricos','Instalação de chuveiros','Instalação de ventiladores','Instalação de aterramento','Instalação de circuitos independentes','Identificação de falhas elétricas','Outros serviços personalizados'];
+const MATERIAL_CATEGORIES=['Fios e cabos elétricos','Cabos flexíveis','Cabos rígidos','Eletrodutos','Conduítes','Caixas de passagem','Caixas de distribuição','Disjuntores','Interruptores','Tomadas','Plugues','Conectores','Terminais','Barramentos','Quadros elétricos','DR (diferencial residual)','DPS (surto)','Lâmpadas','Luminárias','Soquetes','Sensores','Contatores','Relés','Canaletas','Abraçadeiras','Fitas isolantes','Materiais de aterramento','Outros materiais'];
+const STATUSES={
+ novo:{label:'Novo orçamento',cls:'b-new'},
+ aguardando_aprovacao:{label:'Aguardando aprovação',cls:'b-wait'},
+ aprovado:{label:'Aprovado',cls:'b-ok'},
+ agendado:{label:'Agendado',cls:'b-sched'},
+ em_execucao:{label:'Em execução',cls:'b-run'},
+ aguardando_materiais:{label:'Aguardando materiais',cls:'b-mat'},
+ concluido:{label:'Concluído',cls:'b-done'},
+ cancelado:{label:'Cancelado',cls:'b-cancel'}
+};
+const LABOR_MODES=[
+ {id:'hora',label:'Hora trabalhada'},
+ {id:'diaria',label:'Diária'},
+ {id:'ponto',label:'Ponto elétrico'},
+ {id:'metro',label:'Metro linear'},
+ {id:'fechado',label:'Serviço fechado'},
+ {id:'percentual',label:'% sobre materiais'},
+ {id:'personalizado',label:'Valor personalizado'}
+];
+const PAYMENT_METHODS=['Pix','Dinheiro','Cartão de crédito','Cartão de débito','Transferência bancária','Boleto','Parcelamento'];
+const DEFAULT_PAYMENT='Pix à vista; ou 50% de entrada e 50% na conclusão da obra.';
+const PRICE_SOURCES=[
+ {name:'Mercado Livre',kind:'Marketplace',url:q=>`https://lista.mercadolivre.com.br/${encodeURIComponent(q)}`},
+ {name:'Amazon Brasil',kind:'E-commerce',url:q=>`https://www.amazon.com.br/s?k=${encodeURIComponent(q)}`},
+ {name:'Google Shopping',kind:'Comparador',url:q=>`https://www.google.com/search?tbm=shop&q=${encodeURIComponent(q)}`},
+ {name:'Leroy Merlin',kind:'Home center',url:q=>`https://www.leroymerlin.com.br/busca?q=${encodeURIComponent(q)}`},
+ {name:'Telhanorte',kind:'Home center',url:q=>`https://www.telhanorte.com.br/busca?q=${encodeURIComponent(q)}`},
+ {name:'Casas Bahia',kind:'Home center',url:q=>`https://www.casasbahia.com.br/busca/${encodeURIComponent(q)}`},
+ {name:'Magazine Luiza',kind:'E-commerce',url:q=>`https://www.magazineluiza.com.br/busca/${encodeURIComponent(q)}/`},
+];
+const NAV=[
+ {section:'Visão geral',route:'dashboard',label:'Dashboard',icon:'grid'},
+ {section:'Comercial',route:'orcamentos',label:'Orçamentos',icon:'doc'},
+ {route:'clientes',label:'Clientes',icon:'users'},
+ {route:'materiais',label:'Materiais',icon:'box'},
+ {section:'Pesquisa',route:'precos',label:'Pesquisa de Preços',icon:'tag'},
+ {route:'lojas',label:'Lojas Próximas',icon:'map'},
+ {section:'Operação',route:'servicos',label:'Serviços',icon:'wrench'},
+ {route:'financeiro',label:'Financeiro',icon:'chart'},
+ {section:'Sistema',route:'ia',label:'Assistente IA',icon:'bot'},
+ {route:'profissional',label:'Profissional',icon:'shield'},
+ {route:'config',label:'Configurações',icon:'gear'}
+];
+
+/* ============ INDEXEDDB ============ */
+const DB_NAME='eletricista_pro_v2',DB_VERSION=1;
+const STORES=['professional','clients','materials','budgets','transactions','prices','settings'];
+let dbPromise=null;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,DB_VERSION);
+  r.onupgradeneeded=e=>{const d=e.target.result;STORES.forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'});});};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function db(){if(!dbPromise)dbPromise=openDB();return dbPromise;}
+async function dbAll(s){const d=await db();return new Promise((res,rej)=>{const r=d.transaction(s,'readonly').objectStore(s).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error);});}
+async function dbGet(s,id){const d=await db();return new Promise((res,rej)=>{const r=d.transaction(s,'readonly').objectStore(s).get(id);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error);});}
+async function dbPut(s,o){const d=await db();return new Promise((res,rej)=>{const tx=d.transaction(s,'readwrite');tx.objectStore(s).put(o);tx.oncomplete=()=>res(o);tx.onerror=()=>rej(tx.error);});}
+async function dbDel(s,id){const d=await db();return new Promise((res,rej)=>{const tx=d.transaction(s,'readwrite');tx.objectStore(s).delete(id);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);});}
+async function dbClear(s){const d=await db();return new Promise((res,rej)=>{const tx=d.transaction(s,'readwrite');tx.objectStore(s).clear();tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);});}
+async function getSetting(k,d){const r=await dbGet('settings',k);return r?r.value:d;}
+async function setSetting(k,v){await dbPut('settings',{id:k,key:k,value:v,updatedAt:nowISO()});}
+
+/* ============ ESTADO ============ */
+const state={clients:[],materials:[],budgets:[],transactions:[],prices:[],professional:null};
+async function reloadData(){
+  const [c,m,b,t,p,pr]=await Promise.all([dbAll('clients'),dbAll('materials'),dbAll('budgets'),dbAll('transactions'),dbAll('prices'),dbGet('professional','me')]);
+  state.clients=c;state.materials=m;state.budgets=b;state.transactions=t;state.prices=p;state.professional=pr;
+}
+async function nextBudgetNumber(){const n=(await getSetting('orcCounter',0))+1;await setSetting('orcCounter',n);return String(n).padStart(4,'0');}
+
+/* ============ UI HELPERS ============ */
+function toast(msg,type='ok'){const el=document.createElement('div');el.className='toast '+type;el.textContent=msg;$('#toast-root').appendChild(el);setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .3s';setTimeout(()=>el.remove(),320);},3200);}
+function openModal({title,body,foot,wide}){
+  closeModal();
+  $('#modal-root').innerHTML=`<div class="modal-overlay" data-close="1"><div class="modal ${wide?'wide':''}" onclick="event.stopPropagation()">
+    <div class="modal-head"><h3>${esc(title)}</h3><button class="modal-close" onclick="closeModal()">${ico('x')}</button></div>
+    <div class="modal-body">${body||''}</div>${foot?`<div class="modal-foot">${foot}</div>`:''}</div></div>`;
+  $('#modal-root .modal-overlay').addEventListener('click',e=>{if(e.target.dataset.close)closeModal();});
+  return {root:$('#modal-root')};
+}
+function closeModal(){$('#modal-root').innerHTML='';}
+function confirmModal(msg,onYes,danger){
+  openModal({title:danger?'Confirmar exclusão':'Confirmar',
+    body:`<div class="alert ${danger?'alert-danger':'alert-warn'}">${ico('warn')}<div>${msg}</div></div>`,
+    foot:`<button class="btn btn-ghost" onclick="closeModal()">Cancelar</button><button class="btn ${danger?'btn-danger':'btn-primary'}" id="cf-yes">${ico('check')} Confirmar</button>`});
+  $('#cf-yes').onclick=()=>{closeModal();onYes&&onYes();};
+}
+const routes={};
+function currentRoute(){return (location.hash.replace('#/','')||'dashboard').split('?')[0];}
+function go(h){location.hash='#/'+h;}
+async function render(){
+  const r=currentRoute();
+  $$('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.route===r));
+  const meta=NAV.find(n=>n.route===r);$('#topbar-title').textContent=meta?meta.label:'Eletricista Pro';
+  const fn=routes[r]||routes.dashboard;await fn();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',render);
+function toggleSidebar(open){$('#sidebar').classList.toggle('mobile-open',open);$('#sidebar-overlay').classList.toggle('show',open);}
+async function applyTheme(t){document.documentElement.dataset.theme=t;await setSetting('theme',t);$('#btn-theme').innerHTML=ico(t==='dark'?'sun':'moon');}
+function mountNav(){
+  let html='',last='';
+  NAV.forEach(n=>{if(n.section&&n.section!==last){last=n.section;html+=`<div class="nav-label">${n.section}</div>`;}
+    html+=`<div class="nav-item" data-route="${n.route}" onclick="go('${n.route}')">${ico(n.icon)}<span>${n.label}</span></div>`;});
+  $('#nav').innerHTML=html;
+}
+function mountTopbar(){
+  $('#btn-menu').innerHTML=ico('menu');
+  $('#btn-menu').onclick=()=>{if(window.matchMedia('(max-width:920px)').matches){toggleSidebar(!$('#sidebar').classList.contains('mobile-open'));}else $('#sidebar').classList.toggle('collapsed');};
+  $('#btn-theme').onclick=async()=>{const cur=document.documentElement.dataset.theme;await applyTheme(cur==='dark'?'light':'dark');};
+  $('#btn-notif').innerHTML=ico('bell');$('#btn-notif').onclick=showNotifications;
+  $('#brand-logo').innerHTML=ico('zap');
+}
+async function refreshTopUser(){
+  const p=state.professional||{};
+  const name=p.name||'Profissional sem cadastro';
+  $('#top-name').textContent=name;$('#top-avatar').textContent=(name[0]||'E').toUpperCase();
+  $('#top-role').textContent=p.fantasy||'Autônomo · Instalações elétricas';
+}
+function showNotifications(){
+  const pend=state.budgets.filter(b=>['aguardando_aprovacao','aprovado','agendado','em_execucao','aguardando_materiais'].includes(b.status));
+  let body='';
+  pend.slice(0,10).forEach(b=>{body+=`<div class="list-item"><div class="li-main"><b>${esc(b.number)} — ${esc(b.clientName||'Cliente')}</b><span>${esc(b.description||'')}</span></div><span class="badge ${STATUSES[b.status].cls}">${STATUSES[b.status].label}</span></div>`;});
+  if(!body)body=`<div class="empty">${ico('bell')}<b>Nenhuma notificação</b></div>`;
+  openModal({title:'Notificações',body});
+}
+
+/* ============ FORM HELPERS ============ */
+function fieldHTML({label,name,value='',type='text',placeholder='',options=[],hint,step,required,full}){
+  let ctrl='';
+  if(type==='textarea')ctrl=`<textarea data-f="${name}" placeholder="${esc(placeholder)}">${esc(value)}</textarea>`;
+  else if(type==='select')ctrl=`<select data-f="${name}">${options.map(o=>{const v=Array.isArray(o)?o[0]:o,t=Array.isArray(o)?o[1]:o;return `<option value="${esc(v)}" ${String(v)===String(value)?'selected':''}>${esc(t)}</option>`;}).join('')}</select>`;
+  else ctrl=`<input data-f="${name}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}" ${step?`step="${step}"`:''} ${required?'required':''}>`;
+  return `<div class="field${full?' full':''}"><label>${label}${required?' *':''}</label>${ctrl}${hint?`<span class="hint">${hint}</span>`:''}</div>`;
+}
+function collectForm(root){const out={};$$('[data-f]',root).forEach(el=>{if(el.dataset.f)out[el.dataset.f]=el.value.trim();});return out;}
+function validateRequired(root){let ok=true;$$('[required]',root).forEach(el=>{if(!el.value.trim()){el.style.borderColor='var(--danger)';ok=false;}else el.style.borderColor='';});return ok;}
+
+/* ============ CHARTS ============ */
+function prepCanvas(cv){const dpr=window.devicePixelRatio||1;const r=cv.getBoundingClientRect();cv.width=Math.max(1,r.width*dpr);cv.height=Math.max(1,r.height*dpr);const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return ctx;}
+function barChart(cv,labels,series){
+  if(!cv)return;const ctx=prepCanvas(cv),W=cv.clientWidth,H=cv.clientHeight,pad={l:50,r:10,t:20,b:26};
+  ctx.clearRect(0,0,W,H);const max=Math.max(1,...series.flatMap(s=>s.data))*1.15;
+  const step=(W-pad.l-pad.r)/labels.length,bw=step*0.55;
+  ctx.font='10px sans-serif';ctx.strokeStyle='rgba(120,135,155,.25)';ctx.fillStyle='#8a99ab';
+  for(let i=0;i<=4;i++){const y=pad.t+(H-pad.t-pad.b)*(1-i/4);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.fillText((max*i/4/1000).toFixed(0)+'k',6,y+3);}
+  series.forEach((s,si)=>{s.data.forEach((v,i)=>{const x=pad.l+step*i+step/2-bw/2+si*bw/series.length;const h=(H-pad.t-pad.b)*(v/max);ctx.fillStyle=s.color;ctx.fillRect(x,pad.t+(H-pad.t-pad.b)-h,Math.max(1,bw/series.length),h);});});
+  labels.forEach((l,i)=>{ctx.fillStyle='#8a99ab';ctx.textAlign='center';ctx.fillText(l,pad.l+step*i+step/2,H-pad.b+16);});
+}
+function donut(cv,segs){
+  if(!cv)return;const ctx=prepCanvas(cv),W=cv.clientWidth,H=cv.clientHeight,cx=W/2-50,cy=H/2,R=Math.min(W,H)/2-24;
+  const total=segs.reduce((a,s)=>a+s.value,0)||1;let a0=-Math.PI/2;ctx.clearRect(0,0,W,H);
+  segs.forEach(s=>{const a1=a0+(s.value/total)*Math.PI*2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,a0,a1);ctx.fillStyle=s.color;ctx.fill();a0=a1;});
+  ctx.font='11px sans-serif';segs.forEach((s,i)=>{const y=20+i*18;ctx.fillStyle=s.color;ctx.fillRect(W-140,y-8,9,9);ctx.fillStyle=getComputedStyle(document.body).color;ctx.fillText(`${s.label}: ${s.value}`,W-126,y);});
+}
+function lastMonths(n){const out=[];const d=new Date();for(let i=n-1;i>=0;i--){const t=new Date(d.getFullYear(),d.getMonth()-i,1);out.push({key:t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0'),label:t.toLocaleDateString('pt-BR',{month:'short'})});}return out;}
+
+/* ============ CÁLCULOS ============ */
+function computeLabor(L,materialsCost){
+  L=L||{};
+  switch(L.mode){
+    case 'hora':return (Number(L.professionals)||1)*(Number(L.hours)||0)*(Number(L.valueHour)||0);
+    case 'diaria':return (Number(L.days)||0)*(Number(L.valueDay)||0);
+    case 'ponto':case 'metro':return (Number(L.qty)||0)*(Number(L.valueUnit)||0);
+    case 'fechado':case 'personalizado':return Number(L.valorFechado)||0;
+    case 'percentual':return materialsCost*(Number(L.percentual)||0)/100;
+    default:return 0;
+  }
+}
+function recalcBudget(b){
+  b.items=(b.items||[]).map(it=>({...it,total:(Number(it.qty)||0)*(Number(it.unitPrice)||0)}));
+  const materials=b.items.filter(i=>i.kind==='material').reduce((a,i)=>a+i.total,0);
+  const L=b.labor||{};const laborCost=computeLabor(L,materials);
+  const extras=(Number(L.deslocamento)||0)+(Number(L.alimentacao)||0)+(Number(L.hospedagem)||0)+(Number(L.outros)||0);
+  const costTotal=materials+laborCost+extras;
+  const c=b.costs||{};const mt=c.marginType||'markup';const mp=Number(c.marginPercent??20);
+  let final=mt==='margin'?costTotal/(1-mp/100):costTotal*(1+mp/100);
+  if(c.roundMode==='int')final=Math.round(final);
+  else if(c.roundMode==='meio')final=Math.round(final*2)/2;
+  else if(c.roundMode==='dez')final=Math.round(final/10)*10;
+  b.costs={...c,materials,labor:laborCost,extras,costTotal,marginType:mt,marginPercent:mp,finalPrice:final,profit:final-costTotal};
+  return b;
+}
+function budgetTotal(b){return Number(b?.finalPrice||0);}
+function budgetReceived(b){return (b?.payments||[]).reduce((a,p)=>a+Number(p.value||0),0);}
+function pushStatus(b,st){b.status=st;b.history=b.history||[];b.history.push({date:nowISO(),status:st});}
+
+/* ============ DASHBOARD ============ */
+routes.dashboard=async()=>{
+  const b=state.budgets,cnt=s=>b.filter(x=>x.status===s).length;
+  const contracted=b.filter(x=>x.status!=='cancelado');
+  const faturEst=contracted.reduce((a,x)=>a+budgetTotal(x),0);
+  const recebido=b.reduce((a,x)=>a+budgetReceived(x),0);
+  const pendente=Math.max(0,faturEst-recebido);
+  const despesas=state.transactions.filter(t=>t.type==='expense').reduce((a,t)=>a+Number(t.value),0);
+  const lucroEst=b.filter(x=>['aprovado','agendado','em_execucao','concluido'].includes(x.status)).reduce((a,x)=>a+(budgetTotal(x)-Number(x.costs?.costTotal||0)),0);
+  const kpis=[
+    {label:'Total de orçamentos',value:fmtNum(b.length),icon:'doc',cls:'ico-blue'},
+    {label:'Aguardando aprovação',value:fmtNum(cnt('aguardando_aprovacao')),icon:'clock',cls:'ico-warn'},
+    {label:'Aprovados',value:fmtNum(cnt('aprovado')),icon:'check',cls:'ico-green'},
+    {label:'Cancelados',value:fmtNum(cnt('cancelado')),icon:'x',cls:'ico-red'},
+    {label:'Agendados',value:fmtNum(cnt('agendado')),icon:'route',cls:'ico-blue'},
+    {label:'Em execução',value:fmtNum(cnt('em_execucao')),icon:'wrench',cls:'ico-yellow'},
+    {label:'Concluídos',value:fmtNum(cnt('concluido')),icon:'star',cls:'ico-green'},
+    {label:'Faturamento estimado',value:fmtBRL(faturEst),icon:'money',cls:'ico-blue'},
+    {label:'Recebido',value:fmtBRL(recebido),icon:'check',cls:'ico-green'},
+    {label:'Pendente',value:fmtBRL(pendente),icon:'clock',cls:'ico-warn'},
+    {label:'Despesas',value:fmtBRL(despesas),icon:'trash',cls:'ico-red'},
+    {label:'Lucro estimado',value:fmtBRL(lucroEst),icon:'chart',cls:'ico-green'}
+  ];
+  const recent=[...b].sort((a,z)=>(z.updatedAt||'').localeCompare(a.updatedAt||'')).slice(0,6);
+  const upcoming=b.filter(x=>['agendado','em_execucao','aguardando_materiais'].includes(x.status)&&x.execDate)
+    .sort((a,z)=>String(a.execDate).localeCompare(String(z.execDate))).slice(0,6);
+  $('#view').innerHTML=`
+  <div class="page-head"><div><h2>Painel de controle</h2><p>Indicadores em tempo real.</p></div>
+  <div class="head-actions"><button class="btn btn-accent" onclick="App.newBudget()">${ico('plus')} Novo orçamento</button></div></div>
+  <div class="grid kpi-grid">${kpis.map(k=>`<div class="card kpi"><div class="k-top"><span class="k-label">${k.label}</span><span class="k-ico ${k.cls}">${ico(k.icon)}</span></div><div class="k-value mono">${k.value}</div></div>`).join('')}</div>
+  <div class="grid two-col mt">
+    <div class="card"><h3>Recebimentos mensais</h3><div class="chart-box"><canvas id="ch-rev" style="width:100%;height:100%"></canvas></div></div>
+    <div class="card"><h3>Despesas mensais</h3><div class="chart-box"><canvas id="ch-exp" style="width:100%;height:100%"></canvas></div></div>
+  </div>
+  <div class="grid two-col mt">
+    <div class="card"><h3>Situação dos serviços</h3><div class="chart-box"><canvas id="ch-status" style="width:100%;height:100%"></canvas></div></div>
+    <div class="card"><h3>Atalhos</h3><div class="grid quick-grid">
+      <div class="card quick" onclick="App.newBudget()"><span class="k-ico ico-blue">${ico('doc')}</span><div><b>Novo orçamento</b><span>Montar proposta</span></div></div>
+      <div class="card quick" onclick="go('precos')"><span class="k-ico ico-yellow">${ico('tag')}</span><div><b>Pesquisar preços</b><span>Por CEP</span></div></div>
+      <div class="card quick" onclick="App.newClient()"><span class="k-ico ico-green">${ico('users')}</span><div><b>Novo cliente</b><span>Cadastro</span></div></div>
+      <div class="card quick" onclick="go('ia')"><span class="k-ico ico-info">${ico('bot')}</span><div><b>Assistente IA</b><span>Apoio técnico</span></div></div>
+    </div></div>
+  </div>
+  <div class="grid two-col mt">
+    <div class="card"><h3>Últimos orçamentos</h3>${recent.length?`<div class="table-wrap"><table class="tbl"><thead><tr><th>Nº</th><th>Cliente</th><th>Situação</th><th class="num">Valor</th></tr></thead><tbody>
+      ${recent.map(x=>`<tr style="cursor:pointer" onclick="App.openBudget('${x.id}')"><td class="cell-main">${esc(x.number)}</td><td>${esc(x.clientName||'—')}</td><td><span class="badge ${STATUSES[x.status].cls}">${STATUSES[x.status].label}</span></td><td class="num mono">${fmtBRL(budgetTotal(x))}</td></tr>`).join('')}
+    </tbody></table></div>`:`<div class="empty">${ico('doc')}<b>Sem orçamentos</b></div>`}</div>
+    <div class="card"><h3>Próximos serviços</h3>${upcoming.length?upcoming.map(x=>`<div class="list-item" style="cursor:pointer" onclick="App.openBudget('${x.id}')"><span class="k-ico ico-blue">${ico('clock')}</span><div class="li-main"><b>${fmtDate(x.execDate)} — ${esc(x.clientName||'Cliente')}</b><span>${esc(x.workAddress||x.description||'')}</span></div><span class="badge ${STATUSES[x.status].cls}">${STATUSES[x.status].label}</span></div>`).join(''):`<div class="empty">${ico('route')}<b>Sem serviços agendados</b></div>`}</div>
+  </div>`;
+  const months=lastMonths(6);
+  const sumPays=m=>{let s=0;state.budgets.forEach(b=>(b.payments||[]).forEach(p=>{if((p.date||'').slice(0,7)===m)s+=Number(p.value)||0;}));state.transactions.forEach(t=>{if(t.type==='income'&&(t.date||'').slice(0,7)===m)s+=Number(t.value)||0;});return s;};
+  const sumExp=m=>state.transactions.filter(t=>t.type==='expense'&&(t.date||'').slice(0,7)===m).reduce((a,t)=>a+Number(t.value),0);
+  setTimeout(()=>{
+    barChart($('#ch-rev'),months.map(m=>m.label),[{data:months.map(m=>sumPays(m.key)),color:'#14467a'}]);
+    barChart($('#ch-exp'),months.map(m=>m.label),[{data:months.map(m=>sumExp(m.key)),color:'#c0392b'}]);
+    donut($('#ch-status'),[
+      {label:'Aguardando',value:cnt('aguardando_aprovacao'),color:'#b9770e'},
+      {label:'Aprovados',value:cnt('aprovado'),color:'#1c8a55'},
+      {label:'Agendados',value:cnt('agendado'),color:'#2563a8'},
+      {label:'Em execução',value:cnt('em_execucao'),color:'#f0a500'},
+      {label:'Concluídos',value:cnt('concluido'),color:'#3f83c9'},
+      {label:'Cancelados',value:cnt('cancelado'),color:'#c0392b'}
+    ]);
+  },60);
+};
+
+/* ============ CLIENTES ============ */
+routes.clientes=async()=>{
+  const q=(await getSetting('cliSearch','')).toLowerCase();
+  const list=state.clients.filter(c=>(c.name+' '+(c.doc||'')+' '+(c.phone||'')+' '+(c.city||'')).toLowerCase().includes(q));
+  $('#view').innerHTML=`
+  <div class="page-head"><div><h2>Clientes</h2><p>Cadastro e histórico.</p></div><div class="head-actions"><button class="btn btn-primary" onclick="App.newClient()">${ico('plus')} Novo cliente</button></div></div>
+  <div class="toolbar"><div class="search">${ico('search')}<input id="cli-q" placeholder="Nome, documento, telefone, cidade…" value="${esc(q)}"></div></div>
+  ${list.length?`<div class="table-wrap"><table class="tbl"><thead><tr><th>Cliente</th><th>Contato</th><th>Endereço</th><th class="num">Orçamentos</th><th class="num">Pendente</th><th></th></tr></thead><tbody>
+  ${list.map(c=>{const orcs=state.budgets.filter(b=>b.clientId===c.id);const pend=orcs.filter(b=>b.status!=='cancelado').reduce((a,b)=>a+Math.max(0,budgetTotal(b)-budgetReceived(b)),0);
+    return `<tr><td class="cell-main">${esc(c.name)}<div class="cell-sub">${esc(c.doc||'—')}</div></td><td>${esc(c.whatsapp||c.phone||'—')}<div class="cell-sub">${esc(c.email||'')}</div></td>
+    <td>${esc([c.address,c.number,c.neighborhood,c.city,c.state].filter(Boolean).join(' · ')||'—')}</td>
+    <td class="num">${orcs.length}</td><td class="num mono">${fmtBRL(pend)}</td>
+    <td class="actions"><button class="btn btn-ghost btn-sm" onclick="App.clientDetail('${c.id}')">${ico('search')}</button>
+    <button class="btn btn-ghost btn-sm" onclick="App.editClient('${c.id}')">${ico('edit')}</button>
+    <button class="btn btn-danger btn-sm" onclick="App.delClient('${c.id}')">${ico('trash')}</button></td></tr>`;}).join('')}
+  </tbody></table></div>`:`<div class="card empty">${ico('users')}<b>Nenhum cliente</b></div>`}`;
+  $('#cli-q').addEventListener('input',e=>{const v=e.target.value.toLowerCase();setSetting('cliSearch',e.target.value);$$('tbody tr',$('#view')).forEach(r=>r.style.display=r.innerText.toLowerCase().includes(v)?'':'none');});
+};
+function clientFormModal(c){
+  const f=c||{};
+  const body=`<div class="form-grid">
+    <div class="field full"><label>Nome completo / Razão social *</label><input data-f="name" required value="${esc(f.name||'')}"></div>
+    ${fieldHTML({label:'CPF / CNPJ',name:'doc',value:f.doc})}
+    ${fieldHTML({label:'Telefone',name:'phone',value:f.phone})}
+    ${fieldHTML({label:'WhatsApp',name:'whatsapp',value:f.whatsapp})}
+    ${fieldHTML({label:'E-mail',name:'email',value:f.email,type:'email'})}
+    ${fieldHTML({label:'CEP',name:'cep',value:f.cep})}
+    ${fieldHTML({label:'Endereço',name:'address',value:f.address})}
+    ${fieldHTML({label:'Número',name:'number',value:f.number})}
+    ${fieldHTML({label:'Bairro',name:'neighborhood',value:f.neighborhood})}
+    ${fieldHTML({label:'Cidade',name:'city',value:f.city})}
+    ${fieldHTML({label:'UF',name:'state',value:f.state,placeholder:'SP'})}
+    <div class="field full"><label>Observações</label><textarea data-f="notes">${esc(f.notes||'')}</textarea></div>
+  </div>`;
+  const m=openModal({title:c?'Editar cliente':'Novo cliente',body,wide:true,foot:`<button class="btn btn-ghost" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" id="cli-save">${ico('check')} Salvar</button>`});
+  $('#cli-save').onclick=async()=>{
+    if(!validateRequired(m.root)){toast('Preencha os campos obrigatórios.','err');return;}
+    const d=collectForm(m.root);
+    if(d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){toast('E-mail inválido.','err');return;}
+    if(c){d.id=c.id;d.createdAt=c.createdAt;}else{d.id=uid();d.createdAt=nowISO();}
+    d.updatedAt=nowISO();await dbPut('clients',d);await reloadData();closeModal();toast('Cliente salvo.');render();
+  };
+}
+const App={};
+App.newClient=()=>clientFormModal(null);
+App.editClient=id=>clientFormModal(state.clients.find(c=>c.id===id));
+App.delClient=id=>{const c=state.clients.find(x=>x.id===id);
+  confirmModal(`Excluir <b>${esc(c.name)}</b>?`,async()=>{await dbDel('clients',id);await reloadData();toast('Cliente excluído.');render();},true);};
+App.clientDetail=id=>{
+  const c=state.clients.find(x=>x.id===id);const orcs=state.budgets.filter(b=>b.clientId===id);
+  const pend=orcs.filter(b=>b.status!=='cancelado').reduce((a,b)=>a+Math.max(0,budgetTotal(b)-budgetReceived(b)),0);
+  const body=`<div class="summary-box mb"><div class="summary-row"><b>${esc(c.name)}</b><span class="badge b-gray">${esc(c.doc||'Sem doc.')}</span></div>
+    <div class="summary-row"><span class="muted">Contato</span><span>${esc(c.whatsapp||c.phone||'—')} · ${esc(c.email||'—')}</span></div>
+    <div class="summary-row"><span class="muted">Endereço</span><span>${esc([c.address,c.number,c.neighborhood,c.city,c.state].filter(Boolean).join(', ')||'—')}</span></div>
+    <div class="summary-row total"><span>Pendente</span><b class="mono">${fmtBRL(pend)}</b></div></div>
+  ${orcs.length?`<div class="table-wrap"><table class="tbl"><thead><tr><th>Nº</th><th>Data</th><th>Situação</th><th class="num">Valor</th><th class="num">Recebido</th></tr></thead><tbody>
+  ${orcs.map(b=>`<tr><td>${esc(b.number)}</td><td>${fmtDate(b.issueDate)}</td><td><span class="badge ${STATUSES[b.status].cls}">${STATUSES[b.status].label}</span></td><td class="num">${fmtBRL(budgetTotal(b))}</td><td class="num">${fmtBRL(budgetReceived(b))}</td></tr>`).join('')}
+  </tbody></table></div>`:`<div class="empty">${ico('doc')}<b>Sem orçamentos</b></div>`}`;
+  openModal({title:'Histórico',body,wide:true,foot:`<button class="btn btn-ghost" onclick="closeModal()">Fechar</button><button class="btn btn-accent" onclick="closeModal();App.newBudget('${c.id}')">${ico('doc')} Novo orçamento</button>`});
+};
+
+/* ============ PROFISSIONAL ============ */
+routes.profissional=async()=>{
+  const p=state.professional||{};
+  $('#view').innerHTML=`
+  <div class="page-head"><div><h2>Dados profissionais</h2><p>Usados no cabeçalho dos orçamentos.</p></div></div>
+  <div class="card"><div class="form-grid">
+    <div class="field full"><label>Nome profissional / razão social *</label><input id="pf-name" required value="${esc(p.name||'')}"></div>
+    ${fieldHTML({label:'Nome fantasia',name:'fantasy',value:p.fantasy})}
+    ${fieldHTML({label:'CPF / CNPJ',name:'doc',value:p.doc})}
+    ${fieldHTML({label:'Telefone',name:'phone',value:p.phone})}
+    ${fieldHTML({label:'WhatsApp',name:'whatsapp',value:p.whatsapp})}
+    ${fieldHTML({label:'E-mail',name:'email',value:p.email,type:'email'})}
+    ${fieldHTML({label:'Endereço',name:'address',value:p.address})}
+    ${fieldHTML({label:'Cidade',name:'city',value:p.city})}
+    ${fieldHTML({label:'UF',name:'state',value:p.state})}
+    ${fieldHTML({label:'Registro (CREA/CFT)',name:'registry',value:p.registry})}
+    ${fieldHTML({label:'Chave PIX',name:'pix',value:p.pix})}
+    ${fieldHTML({label:'Validade padrão (dias)',name:'validityDays',value:p.validityDays||10,type:'number'})}
+    ${fieldHTML({label:'Margem padrão (%)',name:'defaultMargin',value:p.defaultMargin||20,type:'number'})}
+    <div class="field full"><label>Condições de pagamento padrão</label><textarea id="pf-pay">${esc(p.paymentTerms||DEFAULT_PAYMENT)}</textarea></div>
+    <div class="field full"><label>Logotipo</label><input type="file" id="pf-logo" accept="image/*"><div id="pf-logo-preview" class="mt">${p.logo?`<img src="${p.logo}" style="height:64px;border-radius:10px;border:1px solid var(--line)">`:''}</div></div>
+  </div>
+  <div class="head-actions"><button class="btn btn-primary" id="pf-save">${ico('check')} Salvar</button></div></div>`;
+  $('#pf-logo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');const s=Math.min(240/im.width,240/im.height,1);c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);window.__logo=c.toDataURL('image/png');$('#pf-logo-preview').innerHTML=`<img src="${window.__logo}" style="height:64px;border-radius:10px;border:1px solid var(--line)">`;};im.src=ev.target.result;};r.readAsDataURL(f);});
+  $('#pf-save').onclick=async()=>{
+    const name=$('#pf-name').value.trim();if(!name){toast('Informe o nome.','err');return;}
+    const root=$('#view');
+    const data={...p,id:'me',name,
+      fantasy:root.querySelector('[data-f=fantasy]').value.trim(),
+      doc:root.querySelector('[data-f=doc]').value.trim(),
+      phone:root.querySelector('[data-f=phone]').value.trim(),
+      whatsapp:root.querySelector('[data-f=whatsapp]').value.trim(),
+      email:root.querySelector('[data-f=email]').value.trim(),
+      address:root.querySelector('[data-f=address]').value.trim(),
+      city:root.querySelector('[data-f=city]').value.trim(),
+      state:root.querySelector('[data-f=state]').value.trim(),
+      registry:root.querySelector('[data-f=registry]').value.trim(),
+      pix:root.querySelector('[data-f=pix]').value.trim(),
+      validityDays:Number(root.querySelector('[data-f=validityDays]').value)||10,
+      defaultMargin:Number(root.querySelector('[data-f=defaultMargin]').value)||20,
+      paymentTerms:$('#pf-pay').value,
+      logo:window.__logo||p.logo||'',
+      updatedAt:nowISO()};
+    await dbPut('professional',data);await reloadData();refreshTopUser();toast('Dados salvos.');
+  };
+};
+
+/* ============ MATERIAIS ============ */
+const MATERIAL_UNITS=['un','peça','m','m²','metro linear','rolo','caixa','pacote','jogo','par','barra'];
+routes.materiais=async()=>{
+  const q=(await getSetting('matSearch','')).toLowerCase();
+  const list=state.materials.filter(m=>(m.name+' '+(m.brand||'')+' '+(m.spec||'')).toLowerCase().includes(q));
+  const totalStock=state.materials.reduce((a,m)=>a+(Number(m.qty)||0)*(Number(m.unitPrice)||0),0);
+  $('#view').innerHTML=`
+  <div class="page-head"><div><h2>Materiais</h2><p>Catálogo de insumos.</p></div><div class="head-actions"><button class="btn btn-primary" onclick="App.newMaterial()">${ico('plus')} Novo material</button></div></div>
+  <div class="grid kpi-grid mb">
+    <div class="card kpi"><div class="k-top"><span class="k-label">Itens</span><span class="k-ico ico-blue">${ico('box')}</span></div><div class="k-value">${fmtNum(state.materials.length)}</div></div>
+    <div class="card kpi"><div class="k-top"><span class="k-label">Valor em catálogo</span><span class="k-ico ico-green">${ico('money')}</span></div><div class="k-value mono">${fmtBRL(totalStock)}</div></div>
+  </div>
+  <div class="toolbar"><div class="search">${ico('search')}<input id="mat-q" placeholder="Buscar material…" value="${esc(q)}"></div></div>
+  ${list.length?`<div class="table-wrap"><table class="tbl"><thead><tr><th>Material</th><th>Categoria</th><th class="num">Qtd</th><th>Un.</th><th class="num">Preço</th><th class="num">Total</th><th></th></tr></thead><tbody>
+  ${list.map(m=>{const tot=(Number(m.qty)||0)*(Number(m.unitPrice)||0);return `<tr><td class="cell-main">${esc(m.name)}<div class="cell-sub">${esc([m.brand,m.spec].filter(Boolean).join(' · '))}</div></td>
+    <td>${esc(m.category||'—')}</td><td class="num">${fmtNum(Number(m.qty)||0)}</td><td>${esc(m.unit||'un')}</td>
+    <td class="num mono">${fmtBRL(m.unitPrice)}</td><td class="num mono">${fmtBRL(tot)}</td>
+    <td class="actions"><button class="btn btn-ghost btn-sm" onclick="App.editMaterial('${m.id}')">${ico('edit')}</button>
+    <button class="btn btn-danger btn-sm" onclick="App.delMaterial('${m.id}')">${ico('trash')}</button></td></tr>`;}).join('')}
+  </tbody></table></div>`:`<div class="card empty">${ico('box')}<b>Nenhum material</b></div>`}`;
+  $('#mat-q').addEventListener('input',e=>{const v=e.target.value.toLowerCase();setSetting('matSearch',e.target.value);$$('tbody tr',$('#view')).forEach(r=>r.style.display=r.innerText.toLowerCase().includes(v)?'':'none');});
+};
+function materialFormModal(m){
+  const f=m||{};
+  const body=`<div class="form-grid">
+    <div class="field full"><label>Nome *</label><input data-f="name" required value="${esc(f.name||'')}"></div>
+    ${fieldHTML({label:'Categoria',name:'category',value:f.category||MATERIAL_CATEGORIES[0],type:'select',options:MATERIAL_CATEGORIES.map(c=>[c,c])})}
+    ${fieldHTML({label:'Marca',name:'brand',value:f.brand})}
+    ${fieldHTML({label:'Modelo',name:'model',value:f.model})}
+    ${fieldHTML({label:'Unidade',name:'unit',value:f.unit||'un',type:'select',options:MATERIAL_UNITS.map(u=>[u,u])})}
+    ${fieldHTML({label:'Qtd',name:'qty',value:f.qty??'',type:'number',step:'any'})}
+    ${fieldHTML({label:'Preço unitário (R$)',name:'unitPrice',value:f.unitPrice??'',type:'number',step:'0.01'})}
+    ${fieldHTML({label:'Fornecedor',name:'supplier',value:f.supplier})}
+    <div class="field full"><label>Especificação técnica</label><textarea data-f="spec">${esc(f.spec||'')}</textarea></div>
+  </div>`;
+  const mo=openModal({title:m?'Editar material':'Novo material',body,wide:true,foot:`<button class="btn btn-ghost" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" id="mat-save">${ico('check')} Salvar</button>`});
+  $('#mat-save').onclick=async()=>{
+    if(!validateRequired(mo.root)){toast('Preencha os campos obrigatórios.','err');return;}
+    const d=collectForm(mo.root);d.qty=Number(d.qty)||0;d.unitPrice=parseBRL(d.unitPrice);
+    if(m){d.id=m.id;d.createdAt=m.createdAt;}else{d.id=uid();d.createdAt=nowISO();}
+    d.updatedAt=nowISO();await dbPut('materials',d);await reloadData();closeModal();toast('Material salvo.');render();
+  };
+}
+App.newMaterial=()=>materialFormModal(null);
+App.editMaterial=id=>materialFormModal(state.materials.find(m=>m.id===id));
+App.delMaterial=id=>{const m=state.materials.find(x=>x.id===id);confirmModal(`Excluir <b>${esc(m.name)}</b>?`,async()=>{await dbDel('materials',id);await reloadData();toast('Material excluído.');render();},true);};
+
+/* ============ ORÇAMENTOS ============ */
+routes.orcamentos=async()=>{
+  const q=(await getSetting('orcSearch','')).toLowerCase();const fs=await getSetting('orcStatus','');
+  const list=state.budgets.filter(b=>(!fs||b.status===fs)&&(b.number+' '+(b.clientName||'')+' '+(b.description||'')).toLowerCase().includes(q));
+  list.sort((a,b)=>String(b.number).localeCompare(String(a.number)));
+  const active=state.budgets.filter(b=>b.status!=='cancelado');
+  const est=active.reduce((a,b)=>a+budgetTotal(b),0);const rec=state.budgets.reduce((a,b)=>a+budgetReceived(b),0);
+  $('#view').innerHTML=`
+  <div class="page-head"><div><h2>Orçamentos</h2><p>Propostas com materiais, mão de obra e margem.</p></div><div class="head-actions"><button class="btn btn-accent" onclick="App.newBudget()">${ico('plus')} Novo</button></div></div>
+  <div class="grid kpi-grid mb">
+    <div class="card kpi"><div class="k-top"><span class="k-label">Estimado</span><span class="k-ico ico-blue">${ico('money')}</span></div><div class="k-value mono">${fmtBRL(est)}</div></div>
+    <div class="card kpi"><div class="k-top"><span class="k-label">Recebido</span><span class="k-ico ico-green">${ico('check')}</span></div><div class="k-value mono">${fmtBRL(rec)}</div></div>
+    <div class="card kpi"><div class="k-top"><span class="k-label">Pendente</span><span class="k-ico ico-warn">${ico('clock')}</span></div><div class="k-value mono">${fmtBRL(Math.max(0,est-rec))}</div></div>
+  </div>
+  <div class="toolbar"><div class="search">${ico('search')}<input id="orc-q" placeholder="Nº, cliente, descrição…" value="${esc(q)}"></div></div>
+  <div class="toolbar"><span class="chip ${fs===''?'active':''}" data-st="">Todos</span>${Object.entries(STATUSES).map(([k,s])=>`<span class="chip ${fs===k?'active':''}" data-st="${k}">${s.label}</span>`).join('')}</div>
+  ${list.length?`<div class="table-wrap"><table class="tbl"><thead><tr><th>Nº</th><th>Cliente</th><th>Emissão</th><th>Situação</th><th class="num">Valor</th><th class="num">Recebido</th><th></th></tr></thead><tbody>
+  ${list.map(b=>`<tr><td class="cell-main">${esc(b.number)}</td><td>${esc(b.clientName||'—')}<div class="cell-sub">${esc(b.description||b.category||'')}</div></td><td>${fmtDate(b.issueDate)}</td>
+    <td><span class="badge ${STATUSES[b.status].cls}">${STATUSES[b.status].label}</span></td><td class="num mono">${fmtBRL(budgetTotal(b))}</td><td class="num mono">${fmtBRL(budgetReceived(b))}</td>
+    <td class="actions"><button class="btn btn-ghost btn-sm" onclick="App.openBudget('${b.id}')">${ico('edit')}</button>
+    <button class="btn btn-ghost btn-sm" onclick="App.openPdf('${b.id}')">${ico('print')}</button>
+    <button class="btn btn-ghost btn-sm" onclick="App.shareBudget('${b.id}')">${ico('share')}</button>
+    <button class="btn btn-ghost btn-sm" onclick="App.dupBudget('${b.id}')">${ico('copy')}</button>
+    <button class="btn btn-danger btn-sm" onclick="App.delBudget('${b.id}')">${ico('trash')}</button></td></tr>`).join('')}
+  </tbody></table></div>`:`<div class="card empty">${ico('doc')}<b>Sem orçamentos</b></div>`}`;
+  $('#orc-q').addEventListener('input',e=>{const v=e.target.value.toLowerCase();setSetting('orcSearch',e.target.value);$$('tbody tr',$('#view')).forEach(r=>r.style.display=r.innerText.toLowerCase().includes(v)?'':'none');});
+  $$('.chip[data-st]',$('#view')).forEach(ch=>ch.onclick=async()=>{await setSetting('orcStatus',ch.dataset.st);render();});
+};
+
+/* ============ EDITOR ============ */
+let ed=null;
+function blankBudget(clientId){
+  const p=state.professional||{};
+  const b={id:uid(),number:'',clientId:clientId||'',clientName:'',clientDoc:'',clientPhone:'',clientWhatsapp:'',clientEmail:'',
+    issueDate:todayISO(),cep:'',workAddress:'',neighborhood:'',city:'',state:'',category:'',description:'',
+    deadlineDays:0,execDate:'',validityDays:Number(p.validityDays)||10,paymentTerms:p.paymentTerms||DEFAULT_PAYMENT,observations:'',items:[],
+    labor:{mode:'hora',professionals:1,hours:0,days:0,valueHour:0,valueDay:0,qty:0,valueUnit:0,valorFechado:0,percentual:0,deslocamento:0,alimentacao:0,hospedagem:0,outros:0},
+    costs:{marginType:'markup',marginPercent:Number(p.defaultMargin)||20,roundMode:'none'},
+    tech:{},status:'novo',history:[],payments:[],createdAt:nowISO(),updatedAt:nowISO()};
+  if(clientId){const c=state.clients.find(x=>x.id===clientId);if(c)Object.assign(b,{clientName:c.name,clientDoc:c.doc||'',clientPhone:c.phone||'',clientWhatsapp:c.whatsapp||'',clientEmail:c.email||'',workAddress:[c.address,c.number].filter(Boolean).join(', '),city:c.city||'',state:c.state||'',neighborhood:c.neighborhood||'',cep:c.cep||''});}
+  return b;
+}
+App.newBudget=async clientId=>{ed=blankBudget(clientId);recalcBudget(ed);go('editor');};
+App.openBudget=id=>{const b=state.budgets.find(x=>x.id===id);if(!b)return;ed=JSON.parse(JSON.stringify(b));recalcBudget(ed);go('editor');};
+routes.editor=async()=>{if(ed)renderEditor();else go('dashboard');};
+
+function laborFields(L){
+  const num=(id,label,val)=>`<div class="field"><label>${label}</label><input type="number" step="any" id="lb-${id}" value="${val??''}"></div>`;
+  return `<div class="field"><label>Modo de cobrança</label><select id="lb-mode">${LABOR_MODES.map(m=>`<option value="${m.id}" ${L.mode===m.id?'selected':''}>${m.label}</option>`).join('')}</select></div>
+  <div data-lmode="hora" style="${L.mode==='hora'?'':'display:none'}">${num('professionals','Profissionais',L.professionals||1)}${num('hours','Horas totais',L.hours)}${num('valueHour','Valor por hora (R$)',L.valueHour)}</div>
+  <div data-lmode="diaria" style="${L.mode==='diaria'?'':'display:none'}">${num('days','Dias',L.days)}${num('valueDay','Valor da diária (R$)',L.valueDay)}</div>
+  <div data-lmode="ponto" style="${L.mode==='ponto'?'':'display:none'}">${num('qty','Pontos',L.qty)}${num('valueUnit','Valor por ponto (R$)',L.valueUnit)}</div>
+  <div data-lmode="metro" style="${L.mode==='metro'?'':'display:none'}">${num('qty','Metros',L.qty)}${num('valueUnit','Valor por metro (R$)',L.valueUnit)}</div>
+  <div data-lmode="fechado" style="${L.mode==='fechado'?'':'display:none'}">${num('valorFechado','Valor fechado (R$)',L.valorFechado)}</div>
+  <div data-lmode="percentual" style="${L.mode==='percentual'?'':'display:none'}">${num('percentual','Percentual (%)',L.percentual)}</div>
+  <div data-lmode="personalizado" style="${L.mode==='personalizado'?'':'display:none'}">${num('valorFechado','Valor personalizado (R$)',L.valorFechado)}</div>
+  <div class="divider"></div>
+  <div class="form-grid">${num('deslocamento','Deslocamento',L.deslocamento)}${num('alimentacao','Alimentação',L.alimentacao)}${num('hospedagem','Hospedagem',L.hospedagem)}${num('outros','Outros',L.outros)}</div>`;
+}
+function renderEditor(){
+  if(!ed)return;recalcBudget(ed);
+  const b=ed;b.tech=b.tech||{};
+  const clientOpts=`<option value="">— Selecione —</option>`+state.clients.map(c=>`<option value="${c.id}" ${b.clientId===c.id?'selected':''}>${esc(c.name)}</option>`).join('');
+  $('#topbar-title').textContent='Editor de orçamento';
+  $('#view').innerHTML=`
+  <div class="page-head"><div><h2>Orçamento ${esc(b.number||'(novo)')}</h2><p>Situação: <span class="badge ${STATUSES[b.status].cls}">${STATUSES[b.status].label}</span></p></div>
+  <div class="head-actions">
+    <button class="btn btn-ghost" onclick="go('orcamentos')">${ico('menu')} Voltar</button>
+    <button class="btn btn-ghost" id="ed-pdf">${ico('print')} PDF</button>
+    <button class="btn btn-ghost" id="ed-wa">${ico('share')} WhatsApp</button>
+    <button class="btn btn-accent" id="ed-save">${ico('check')} Salvar</button>
+  </div></div>
+  <div class="grid two-col">
+    <div class="card"><h3>Dados comerciais</h3><div class="form-grid">
+      <div class="field full"><label>Cliente</label><select id="ed-client">${clientOpts}</select></div>
+      ${fieldHTML({label:'Categoria',name:'category',value:b.category,type:'select',options:[['','—'],...SERVICE_CATEGORIES.map(c=>[c,c])]})}
+      ${fieldHTML({label:'Emissão',name:'issueDate',value:b.issueDate,type:'date'})}
+      ${fieldHTML({label:'Validade (dias)',name:'validityDays',value:b.validityDays,type:'number'})}
+      ${fieldHTML({label:'Previsão de execução',name:'execDate',value:b.execDate,type:'date'})}
+      <div class="field full"><label>Descrição do serviço</label><textarea id="ed-description" rows="3">${esc(b.description||'')}</textarea></div>
+    </div></div>
+    <div class="card"><h3>Endereço e condições</h3><div class="form-grid">
+      ${fieldHTML({label:'CEP',name:'cep',value:b.cep})}
+      ${fieldHTML({label:'Endereço da obra',name:'workAddress',value:b.workAddress})}
+      ${fieldHTML({label:'Bairro',name:'neighborhood',value:b.neighborhood})}
+      ${fieldHTML({label:'Cidade',name:'city',value:b.city})}
+      ${fieldHTML({label:'UF',name:'state',value:b.state})}
+    </div>
+    <div class="toolbar"><button class="btn btn-ghost btn-sm" id="ed-cep-fill">${ico('search')} Buscar CEP</button></div>
+    <div class="field"><label>Condições de pagamento</label><textarea id="ed-paymentTerms" rows="3">${esc(b.paymentTerms||'')}</textarea></div>
+    <div class="field"><label>Observações</label><textarea id="ed-observations" rows="2">${esc(b.observations||'')}</textarea></div>
+    </div>
+  </div>
+  <div class="card mt"><h3>Itens</h3>
+    <div class="toolbar">
+      <button class="btn btn-primary btn-sm" onclick="App.addItem('servico')">${ico('plus')} Serviço</button>
+      <button class="btn btn-accent btn-sm" onclick="App.addItem('material')">${ico('plus')} Material</button>
+    </div>
+    <div class="table-wrap"><table class="tbl" id="ed-items"><thead><tr><th style="width:42%">Descrição</th><th>Tipo</th><th class="num">Qtd</th><th>Un.</th><th class="num">V. Unit.</th><th class="num">Total</th><th></th></tr></thead><tbody>
+    ${b.items.map(it=>`<tr data-id="${it.id}">
+      <td><input data-prop="description" value="${esc(it.description)}" style="width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:6px 9px;color:var(--text)"></td>
+      <td><span class="badge ${it.kind==='material'?'b-mat':'b-sched'}">${it.kind==='material'?'Material':'Serviço'}</span></td>
+      <td class="num"><input data-prop="qty" value="${it.qty}" style="width:70px;text-align:right;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:6px 8px;color:var(--text)"></td>
+      <td><input data-prop="unit" value="${esc(it.unit||'un')}" style="width:74px;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:6px 8px;color:var(--text)"></td>
+      <td class="num"><input data-prop="unitPrice" value="${it.unitPrice}" style="width:100px;text-align:right;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:6px 8px;color:var(--text)"></td>
+      <td class="num mono" data-total>${fmtBRL(it.total||0)}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="App.delItem('${it.id}')">${ico('trash')}</button></td>
+    </tr>`).join('')}
+    </tbody></table></div>
+    ${!b.items.length?'<div class="empty">'+ico('box')+'<b>Sem itens</b></div>':''}
+  </div>
+  <div class="grid two-col mt">
+    <div class="card"><h3>Mão de obra</h3>${laborFields(b.labor)}</div>
+    <div class="card"><h3>Preço final</h3>
+      <div class="form-grid">
+        <div class="field"><label>Tipo de margem</label><select id="co-mtype">
+          <option value="markup" ${b.costs.marginType==='markup'?'selected':''}>Marcação (custo × (1+%))</option>
+          <option value="margin" ${b.costs.marginType==='margin'?'selected':''}>Margem (custo ÷ (1−%))</option></select></div>
+        <div class="field"><label>Percentual (%)</label><input type="number" id="co-mpct" value="${b.costs.marginPercent??20}" step="any"></div>
+        <div class="field full"><label>Arredondamento</label><select id="co-round">
+          <option value="none" ${(b.costs.roundMode||'none')==='none'?'selected':''}>Nenhum</option>
+          <option value="int" ${b.costs.roundMode==='int'?'selected':''}>Inteiro</option>
+          <option value="meio" ${b.costs.roundMode==='meio'?'selected':''}>Meio real</option>
+          <option value="dez" ${b.costs.roundMode==='dez'?'selected':''}>R$ 10</option></select></div>
+      </div>
+      <div class="summary-box" id="co-body"></div>
+    </div>
+  </div>
+  <div class="card mt"><h3>Dados técnicos (referência NBR 5410)</h3>
+    <div class="alert alert-warn">${ico('warn')}<div>Campos de referência. Não substituem projeto elétrico.</div></div>
+    <div class="form-grid">
+      ${fieldHTML({label:'Tensão (V)',name:'tension',value:b.tech.tension})}
+      ${fieldHTML({label:'Potência (W)',name:'power',value:b.tech.power})}
+      ${fieldHTML({label:'Corrente (A)',name:'current',value:b.tech.current})}
+      ${fieldHTML({label:'Seção condutor (mm²)',name:'section',value:b.tech.section})}
+      ${fieldHTML({label:'Disjuntor',name:'breaker',value:b.tech.breaker})}
+      <div class="field full"><label>Observações técnicas</label><textarea id="t-techNotes">${esc(b.tech.techNotes||'')}</textarea></div>
+    </div>
+    <button class="btn btn-ghost btn-sm" id="t-calc">${ico('calc')} Calcular corrente (I = P / (V×0,9))</button>
+    <span id="t-calc-out" class="muted" style="margin-left:10px"></span>
+  </div>
+  <div class="card mt"><h3>Pagamentos</h3>
+    <div class="summary-box mb"><div class="summary-row"><span>Recebido</span><b class="mono" id="pay-total"></b></div><div class="summary-row total"><span>Saldo</span><b class="mono" id="pay-pending"></b></div></div>
+    ${(b.payments||[]).map((p,i)=>`<div class="list-item"><div class="li-main"><b>${fmtDate(p.date)} — ${esc(p.method||'')}</b><span>${esc(p.note||'')}</span></div><b class="mono">${fmtBRL(p.value)}</b><button class="btn btn-danger btn-sm" onclick="App.delPayment(${i})">${ico('trash')}</button></div>`).join('')}
+    <button class="btn btn-primary btn-sm" id="pay-add">${ico('plus')} Registrar pagamento</button>
+  </div>
+  <div class="card mt"><h3>Histórico de status</h3>${(b.history||[]).length?b.history.map(h=>`<div class="list-item"><div class="li-main"><b>${STATUSES[h.status]?.label||h.status}</b><span>${fmtDate(h.date)}</span></div></div>`).join(''):'<div class="empty">Sem histórico</div>'}</div>`;
+  bindEditor();renderTotals();
+}
+function readEditor(){
+  if(!ed)return;const b=ed;
+  const sel=$('#ed-client');if(sel){b.clientId=sel.value;const c=state.clients.find(x=>x.id===sel.value);if(c)Object.assign(b,{clientName:c.name,clientDoc:c.doc||'',clientPhone:c.phone||'',clientWhatsapp:c.whatsapp||'',clientEmail:c.email||''});}
+  const g=n=>{const el=$(`#view [data-f="${n}"]`);return el?el.value:'';};
+  b.category=g('category');b.issueDate=g('issueDate')||todayISO();b.validityDays=Number(g('validityDays'))||b.validityDays;
+  b.execDate=g('execDate');b.cep=g('cep');b.workAddress=g('workAddress');b.neighborhood=g('neighborhood');b.city=g('city');b.state=g('state');
+  b.description=$('#ed-description')?.value||'';b.paymentTerms=$('#ed-paymentTerms')?.value||'';b.observations=$('#ed-observations')?.value||'';
+  $$('#ed-items tbody tr').forEach(tr=>{const it=b.items.find(i=>i.id===tr.dataset.id);if(!it)return;
+    ['description','qty','unit','unitPrice'].forEach(p=>{const el=tr.querySelector(`[data-prop="${p}"]`);if(el)it[p]=(p==='qty'||p==='unitPrice')?parseBRL(el.value):el.value;});});
+  const lm=$('#lb-mode');if(lm)b.labor.mode=lm.value;
+  ['professionals','hours','days','valueHour','valueDay','qty','valueUnit','valorFechado','percentual','deslocamento','alimentacao','hospedagem','outros'].forEach(f=>{const el=$('#lb-'+f);if(el)b.labor[f]=parseBRL(el.value);});
+  const mt=$('#co-mtype'),mp=$('#co-mpct'),rd=$('#co-round');
+  if(mt)b.costs.marginType=mt.value;if(mp)b.costs.marginPercent=parseBRL(mp.value);if(rd)b.costs.roundMode=rd.value;
+  b.tech=b.tech||{};['tension','power','current','section','breaker'].forEach(f=>{b.tech[f]=g(f);});
+  b.tech.techNotes=$('#t-techNotes')?.value||'';
+  recalcBudget(b);
+}
+function renderTotals(){
+  if(!ed)return;const c=ed.costs;const el=$('#co-body');if(!el)return;
+  el.innerHTML=`
+  <div class="summary-row"><span>Materiais</span><b class="mono">${fmtBRL(c.materials)}</b></div>
+  <div class="summary-row"><span>Mão de obra</span><b class="mono">${fmtBRL(c.labor)}</b></div>
+  <div class="summary-row"><span>Despesas</span><b class="mono">${fmtBRL(c.extras)}</b></div>
+  <div class="summary-row total"><span>Custo total</span><b class="mono">${fmtBRL(c.costTotal)}</b></div>
+  <div class="summary-row"><span>Margem</span><b>${fmtNum(c.marginPercent)}%</b></div>
+  <div class="summary-row"><span>Lucro</span><b class="mono">${fmtBRL(c.profit)}</b></div>
+  <div class="summary-row big"><span>Preço final</span><span class="mono">${fmtBRL(c.finalPrice)}</span></div>`;
+  $$('#ed-items tbody tr').forEach(tr=>{const it=ed.items.find(i=>i.id===tr.dataset.id);if(it){const td=tr.querySelector('[data-total]');if(td)td.textContent=fmtBRL(it.total);}});
+  const rec=budgetReceived(ed);const pt=$('#pay-total'),pp=$('#pay-pending');
+  if(pt)pt.textContent=fmtBRL(rec);if(pp)pp.textContent=fmtBRL(Math.max(0,budgetTotal(ed)-rec));
+}
+function bindEditor(){
+  const view=$('#view');
+  view.oninput=e=>{
+    if(!ed)return;
+    if(e.target.closest('#ed-items')||e.target.id?.startsWith('lb-')||['co-mtype','co-mpct','co-round'].includes(e.target.id)){
+      readEditor();renderTotals();
+    }
+  };
+  const lm=$('#lb-mode');
+  if(lm)lm.onchange=()=>{$$('[data-lmode]').forEach(d=>d.style.display=d.dataset.lmode===lm.value?'':'none');readEditor();renderTotals();};
+  $('#ed-save').onclick=saveBudget;
+  $('#ed-pdf').onclick=()=>{$('#print-area').innerHTML=buildPrintHTML(ed);window.print();};
+  $('#ed-wa').onclick=()=>{if(ed)shareBudget(ed.id,ed);};
+  $('#ed-cep-fill').onclick=async()=>{
+    const cep=(($('#view [data-f="cep"]')?.value)||'').replace(/\D/g,'');
+    if(cep.length!==8){toast('CEP inválido.','err');return;}
+    try{const j=await fetch('https://viacep.com.br/ws/'+cep+'/json/').then(r=>r.json());
+      if(j.erro){toast('CEP não encontrado.','err');return;}
+      $('#view [data-f="workAddress"]').value=j.logradouro||'';$('#view [data-f="neighborhood"]').value=j.bairro||'';$('#view [data-f="city"]').value=j.localidade||'';$('#view [data-f="state"]').value=j.uf||'';
+      readEditor();toast('Endereço preenchido.');
+    }catch{toast('Falha ao consultar CEP.','err');}
+  };
+  $('#t-calc').onclick=()=>{const P=parseBRL($('#view [data-f="power"]')?.value)||0,V=parseBRL($('#view [data-f="tension"]')?.value)||220;
+    if(!P){$('#t-calc-out').textContent='Informe potência.';return;}
+    const I=P/(V*0.9);$('#t-calc-out').textContent=`I ≈ ${I.toFixed(1)} A`;const cur=$('#view [data-f="current"]');if(cur)cur.value=I.toFixed(1);readEditor();};
+  $('#pay-add').onclick=addPaymentModal;
+}
+async function saveBudget(){
+  if(!ed)return;readEditor();
+  if(!ed.clientId && !ed.clientName){toast('Selecione um cliente.','err');return;}
+  if(!ed.number)ed.number=await nextBudgetNumber();
+  ed.updatedAt=nowISO();
+  await dbPut('budgets',ed);await reloadData();
+  const fresh=state.budgets.find(x=>x.id===ed.id);if(fresh)ed=fresh;
+  toast('Orçamento salvo.');renderEditor();
+}
+App.addItem=kind=>{if(!ed)return;ed.items.push({id:uid(),kind,description:kind==='material'?'Novo material':'Novo serviço',qty:1,unit:'un',unitPrice:0,total:0});recalcBudget(ed);renderEditor();};
+App.delItem=id=>{if(!ed)return;ed.items=ed.items.filter(i=>i.id!==id);recalcBudget(ed);renderEditor();};
+App.delPayment=i=>{if(!ed)return;ed.payments.splice(i,1);dbPut('budgets',{...ed,updatedAt:nowISO()}).then(async()=>{await reloadData();ed=state.budgets.find(x=>x.id===ed.id);renderEditor();});};
+function addPaymentModal(){
+  if(!ed)return;
+  const body=`<div class="form-grid">
+    ${fieldHTML({label:'Data',name:'pdate',value:todayISO(),type:'date'})}
+    ${fieldHTML({label:'Valor (R$)',name:'pvalue',type:'number',step:'0.01'})}
+    ${fieldHTML({label:'Forma',name:'pmethod',type:'select',options:PAYMENT_METHODS.map(m=>[m,m])})}
+    <div class="field full"><label>Observação</label><input data-f="pnote"></div>
+  </div>`;
+  const mo=openModal({title:'Registrar pagamento',body,foot:`<button class="btn btn-ghost" onclick="closeModal()">Cancelar</button><button class="btn btn-success" id="pay-save">${ico('check')} Salvar</button>`});
+  $('#pay-save').onclick=async()=>{
+    const d=collectForm(mo.root);const v=parseBRL(d.pvalue);if(!v){toast('Informe o valor.','err');return;}
+    ed.payments=ed.payments||[];ed.payments.push({id:uid(),date:d.pdate||todayISO(),value:v,method:d.pmethod,note:d.pnote});
+    await dbPut('budgets',{...ed,updatedAt:nowISO()});await reloadData();
+    ed=state.budgets.find(x=>x.id===ed.id);closeModal();renderEditor();toast('Pagamento registrado.');
+  };
+}
+App.dupBudget=async id=>{
+  const b=state.budgets.find(x=>x.id===id);if(!b)return;
+  const c=JSON.parse(JSON.stringify(b));c.id=uid();c.number=await nextBudgetNumber();c.status='novo';c.history=[];c.payments=[];c.createdAt=nowISO();c.updatedAt=nowISO();
+  await dbPut('budgets',c);await reloadData();toast('Duplicado.');render();
+};
+App.delBudget=id=>{const b=state.budgets.find(x=>x.id===id);confirmModal(`Excluir orçamento <b>${esc(b.number)}</b>?`,async()=>{await dbDel('budgets',id);await reloadData();toast('Excluído.');if(currentRoute()==='editor')go('orcamentos');else render();},true);};
+
+/* ============ PDF / SHARE ============ */
+function buildPrintHTML(b){
+  const p=state.professional||{};
+  return `<div class="pdoc">
+    <div class="p-head"><div style="display:flex;gap:14px;align-items:center">${p.logo?`<img class="p-logo" src="${p.logo}">`:''}
+      <div class="p-company"><b>${esc(p.name||'Eletricista Pro')}</b>
+      <span>${esc(p.fantasy||'')} ${p.doc?'· '+esc(p.doc):''}</span>
+      <span>${esc(p.phone||'')} ${p.email?'· '+esc(p.email):''}</span>
+      <span>${esc(p.address||'')} ${p.city?'- '+esc(p.city):''} ${esc(p.state||'')}</span></div></div>
+      <div class="p-title"><b>ORÇAMENTO ${esc(b.number||'—')}</b><span>Emissão: ${fmtDate(b.issueDate)}</span><span>Validade: ${b.validityDays||10} dias</span></div></div>
+    <div class="p-blocks"><div class="p-block"><h4>Cliente</h4><p><b>${esc(b.clientName||'—')}</b></p><p>${esc(b.clientDoc||'')}</p><p>${esc(b.clientPhone||'')} ${b.clientEmail?esc(b.clientEmail):''}</p></div>
+    <div class="p-block"><h4>Local</h4><p>${esc(b.workAddress||'—')} ${b.neighborhood?'- '+esc(b.neighborhood):''}</p><p>${esc(b.city||'')} ${esc(b.state||'')} ${b.cep?'· CEP '+esc(b.cep):''}</p></div></div>
+    <div class="p-block" style="margin-bottom:12px"><h4>Descrição</h4><p>${esc(b.description||'—')}</p>${b.category?`<p><b>Categoria:</b> ${esc(b.category)}</p>`:''}</div>
+    <table><thead><tr><th>#</th><th>Item</th><th>Tipo</th><th class="r">Qtd</th><th class="r">Unit.</th><th class="r">Total</th></tr></thead><tbody>
+      ${(b.items||[]).map((it,i)=>`<tr><td>${i+1}</td><td>${esc(it.description)}</td><td>${it.kind==='material'?'Material':'Serviço'}</td><td class="r">${fmtNum(it.qty)} ${esc(it.unit||'')}</td><td class="r">${fmtBRL(it.unitPrice)}</td><td class="r">${fmtBRL(it.total||0)}</td></tr>`).join('')||'<tr><td colspan="6">—</td></tr>'}
+    </tbody></table>
+    <div class="p-totals"><div style="display:flex;justify-content:space-between;padding:8px 0;border-top:2px solid #14467a;font-size:14px"><b>PREÇO FINAL</b><b>${fmtBRL(budgetTotal(b))}</b></div></div>
+    <div class="p-terms"><b>Pagamento:</b><br>${esc(b.paymentTerms||'—')}${b.observations?'<br><br><b>Obs.:</b><br>'+esc(b.observations):''}</div>
+    <div class="p-signs"><div class="p-sign"><div class="line">${esc(p.name||'Profissional')}</div></div><div class="p-sign"><div class="line">${esc(b.clientName||'Cliente')}</div></div></div>
+    <div class="p-foot">Documento gerado por Eletricista Pro · Válido por ${b.validityDays||10} dias.</div>
+  </div>`;
+}
+App.openPdf=id=>{const b=state.budgets.find(x=>x.id===id);if(!b){toast('Não encontrado.','err');return;}$('#print-area').innerHTML=buildPrintHTML(b);window.print();};
+function shareBudget(id,draft){
+  const b=draft||state.budgets.find(x=>x.id===id);if(!b)return;
+  const phone=(b.clientWhatsapp||b.clientPhone||'').replace(/\D/g,'');
+  const msg=`*ORÇAMENTO ${b.number||'(rascunho)'}* — ${state.professional?.name||''}\nCliente: ${b.clientName||''}\nServiço: ${b.description||b.category||''}\nValor: ${fmtBRL(budgetTotal(b))}\nValidade: ${b.validityDays||10} dias\nPagamento: ${b.paymentTerms||''}`;
+  window.open(phone?`https://wa.me/55${phone.replace(/^55/,'')}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
+}
+App.shareBudget=shareBudget;
+
+/* ============ GEO / MAPAS ============ */
+function fetchWithTimeout(url,opts={},ms=9000){
+  const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),ms);
+  return fetch(url,{...opts,signal:ctrl.signal}).finally(()=>clearTimeout(t));
+}
+async function geocodeByCep(cep){
+  const clean=String(cep||'').replace(/\D/g,'');
+  if(clean.length!==8)throw new Error('CEP deve ter 8 dígitos');
+  const geo=await fetchWithTimeout(`https://viacep.com.br/ws/${clean}/json/`).then(r=>r.json());
+  if(geo.erro)throw new Error('CEP não encontrado');
+  const q=encodeURIComponent(`${geo.logradouro||''}, ${geo.localidade}, ${geo.uf}, Brasil`);
+  const nom=await fetchWithTimeout(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${q}`).then(r=>r.json());
+  if(!nom||!nom.length)throw new Error('Não foi possível localizar o CEP no mapa');
+  return {cep:clean,logradouro:geo.logradouro||'',bairro:geo.bairro||'',cidade:geo.localidade,uf:geo.uf,
+    lat:parseFloat(nom[0].lat),lon:parseFloat(nom[0].lon),displayName:nom[0].display_name};
+}
+async function searchShopsNearby(lat, lon, radiusKm = 15) {
+  const GEOAPIFY_KEY = '68951955367f4bacaf9566abc5593afe'; 
+  
+if (!GEOAPIFY_KEY || GEOAPIFY_KEY.trim() === '') {
+  throw new Error('Chave da Geoapify não configurada.');
+}
+  const radiusMeters = Math.max(1000, Math.min(50000, radiusKm * 1000));
+  
+  // Usar categoria de nível superior "commercial" para evitar erro de categoria inválida
+  const categories = 'commercial';
+  
+  const url = `https://api.geoapify.com/v2/places?categories=${categories}&filter=circle:${lon},${lat},${radiusMeters}&limit=50&apiKey=${GEOAPIFY_KEY}`;
+
+  try {
+    const response = await fetchWithTimeout(url, {}, 15000);
+    
+    if (!response.ok) {
+      const errText = await response.text();
+      throw new Error(`Geoapify respondeu ${response.status}: ${errText.slice(0, 100)}`);
+    }
+
+    const data = await response.json();
+    const features = data.features || [];
+
+    return features.map(f => {
+      const props = f.properties || {};
+      return {
+        id: props.place_id || String(Math.random()),
+        name: props.name || 'Loja sem nome',
+        type: props.categories ? props.categories[0].split('.').pop() : 'Loja',
+        street: props.street || '',
+        number: props.housenumber || '',
+        city: props.city || '',
+        phone: props.phone || '',
+        lat: props.lat,
+        lon: props.lon,
+        distance: haversineKm(lat, lon, props.lat, props.lon)
+      };
+    }).sort((a, b) => a.distance - b.distance);
+
+  } catch (err) {
+    throw new Error(`Falha na busca de lojas (Geoapify): ${err.message}`);
+  }
+}/* ============ PREÇOS ============ */
+routes.precos=async()=>{
+  const lastCep=(await getSetting('precosCep',''))||'';
+  const lastTerm=(await getSetting('precosTerm',''))||'';
+  $('#view').innerHTML=`
+  <div class="page-head"><div><h2>Pesquisa de preços por CEP</h2>
+    <p>Informe o CEP da obra e o material desejado. Localizamos fornecedores próximos e montamos links para consultar preços reais.</p></div></div>
+  <div class="card">
+    <div class="form-grid">
+      ${fieldHTML({label:'CEP da obra',name:'pqCep',value:lastCep,placeholder:'00000-000'})}
+      ${fieldHTML({label:'Material / termo',name:'pqTerm',value:lastTerm,placeholder:'Ex.: cabo flexível 2,5mm² 750V'})}
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-primary" id="pq-search">${ico('search')} Buscar lojas próximas</button>
+      <button class="btn btn-ghost" id="pq-maps">${ico('external')} Google Maps</button>
+    </div>
+    <div id="pq-status" class="mt"></div>
+    <div id="pq-shops" class="mt"></div>
+  </div>
+  <div class="card mt">
+    <h3>Buscar em plataformas</h3>
+    <p class="muted mb">Use o termo acima; confira frete para o CEP informado.</p>
+    <div class="grid quick-grid" id="pq-sources"></div>
+  </div>`;
+  const renderSources=()=>{
+    const term=$('#view [data-f="pqTerm"]')?.value.trim()||'material elétrico';
+    $('#pq-sources').innerHTML=PRICE_SOURCES.map((s,i)=>`<div class="card quick" data-src="${i}"><span class="k-ico ico-yellow">${ico('shop')}</span><div><b>${esc(s.name)}</b><span>${esc(s.kind)}</span></div></div>`).join('');
+    $$('#pq-sources [data-src]').forEach(el=>el.onclick=()=>{const src=PRICE_SOURCES[Number(el.dataset.src)];window.open(src.url(term),'_blank');});
+  };
+  renderSources();
+  $('#view [data-f="pqTerm"]').addEventListener('input',renderSources);
+  const doSearch=async()=>{
+    const cep=$('#view [data-f="pqCep"]').value.trim();
+    const term=$('#view [data-f="pqTerm"]').value.trim();
+    await setSetting('precosCep',cep);await setSetting('precosTerm',term);
+    const status=$('#pq-status');const shopsBox=$('#pq-shops');
+    status.innerHTML='<div class="alert alert-info">'+ico('info')+'<div>Localizando CEP e consultando fornecedores…</div></div>';
+    shopsBox.innerHTML='';
+    try{
+      const loc=await geocodeByCep(cep);
+      let shops=[];
+      try{shops=await searchShopsNearby(loc.lat,loc.lon,15);}catch(e){
+        status.innerHTML='<div class="alert alert-warn">'+ico('warn')+'<div>Serviço de mapas indisponível ('+esc(e.message)+'). Use o Google Maps abaixo.</div></div>';
+      }
+      if(!shops.length){
+        if(!status.innerHTML.includes('alert-warn'))status.innerHTML='<div class="alert alert-warn">'+ico('warn')+'<div>Nenhuma loja encontrada em 15 km.</div></div>';
+        return;
+      }
+      status.innerHTML=`<div class="alert alert-success">${ico('check')}<div><b>${esc(loc.cidade)} / ${esc(loc.uf)}</b> — ${shops.length} fornecedor(es) em até 15 km.</div></div>`;
+      shopsBox.innerHTML=`<div class="table-wrap"><table class="tbl"><thead><tr><th>Fornecedor</th><th>Tipo</th><th class="num">Distância</th><th>Ações</th></tr></thead><tbody>
+        ${shops.map(s=>`<tr>
+          <td class="cell-main">${esc(s.name)}<div class="cell-sub">${esc([s.street,s.number,s.city].filter(Boolean).join(' · ')||'Endereço não informado')}</div></td>
+          <td>${esc(s.type||'—')}</td><td class="num">${s.distance.toFixed(1)} km</td>
+          <td class="actions">
+            <a class="btn btn-ghost btn-sm" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}">${ico('map')} Mapa</a>
+            ${term?`<a class="btn btn-accent btn-sm" target="_blank" href="https://www.google.com/search?q=${encodeURIComponent(term+' '+s.name+' '+loc.cidade)}">${ico('search')} Preço</a>`:''}
+          </td></tr>`).join('')}
+      </tbody></table></div>`;
+    }catch(err){
+      status.innerHTML=`<div class="alert alert-danger">${ico('danger')}<div>Erro: ${esc(err.message)}</div></div>`;
+    }
+  };
+  $('#pq-search').onclick=doSearch;
+  $('#pq-maps').onclick=()=>{
+    const cep=($('#view [data-f="pqCep"]')?.value||'').replace(/\D/g,'');
+    const term=($('#view [data-f="pqTerm"]')?.value||'material elétrico').trim();
+    window.open(`https://www.google.com/maps/search/${encodeURIComponent(term)}+${cep}`,'_blank');
+  };
+};
+
+/* ============ LOJAS ============ */
+routes.lojas=async()=>{
+  const lastCep=(await getSetting('lojasCep',''))||'';
+  $('#view').innerHTML=`
+  <div class="page-head"><div><h2>Lojas próximas</h2><p>Home centers e lojas elétricas perto da obra.</p></div></div>
+  <div class="card"><div class="form-grid">
+    ${fieldHTML({label:'CEP da obra',name:'shopCep',value:lastCep})}
+    ${fieldHTML({label:'Raio (km)',name:'shopRaio',value:'15',type:'number'})}
+  </div>
+  <div class="head-actions"><button class="btn btn-primary" id="shop-go">${ico('search')} Buscar</button><button class="btn btn-ghost" id="shop-gmaps">${ico('external')} Google Maps</button></div>
+  <div id="shop-status" class="mt"></div>
+  <div id="shop-results" class="mt"></div></div>`;
+  $('#shop-go').onclick=async()=>{
+    const cep=($('#view [data-f="shopCep"]')?.value||'').replace(/\D/g,'');
+    const raio=Math.max(1,Number(($('#view [data-f="shopRaio"]')?.value)||15));
+    await setSetting('lojasCep',cep);
+    if(cep.length!==8){toast('CEP inválido.','err');return;}
+    $('#shop-status').innerHTML='<div class="alert alert-info">'+ico('info')+'<div>Consultando…</div></div>';
+    $('#shop-results').innerHTML='';
+    try{
+      const loc=await geocodeByCep(cep);
+      const shops=await searchShopsNearby(loc.lat,loc.lon,raio);
+      if(!shops.length){$('#shop-status').innerHTML='<div class="alert alert-warn">'+ico('warn')+'<div>Nenhuma loja encontrada.</div></div>';return;}
+      $('#shop-status').innerHTML=`<div class="alert alert-success">${ico('check')}<div>${shops.length} loja(s) em ${raio} km.</div></div>`;
+      $('#shop-results').innerHTML=`<div class="table-wrap"><table class="tbl"><thead><tr><th>Loja</th><th>Tipo</th><th class="num">Distância</th><th></th></tr></thead><tbody>
+        ${shops.map(s=>`<tr><td class="cell-main">${esc(s.name)}<div class="cell-sub">${esc([s.street,s.number,s.city].filter(Boolean).join(' · ')||'—')}</div></td>
+        <td>${esc(s.type||'—')}</td><td class="num">${s.distance.toFixed(1)} km</td>
+        <td class="actions"><a class="btn btn-ghost btn-sm" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}">${ico('map')} Mapa</a></td></tr>`).join('')}
+      </tbody></table></div>`;
+    }catch(err){$('#shop-status').innerHTML=`<div class="alert alert-danger">${ico('danger')}<div>Erro: ${esc(err.message)}. Use o Google Maps.</div></div>`;}
+  };
+  $('#shop-gmaps').onclick=()=>{const cep=($('#view [data-f="shopCep"]')?.value||'').replace(/\D/g,'');window.open(`https://www.google.com/maps/search/material+el%C3%A9trico+${cep}`,'_blank');};
+};
+
+/* ============ SERVIÇOS ============ */
+routes.servicos=async()=>{
+  const list=state.budgets.filter(b=>['aprovado','agendado','em_execucao','aguardando_materiais','concluido'].includes(b.status));
+  $('#view').innerHTML=`
+  <div class="page-head"><div><h2>Serviços</h2><p>Operação dos serviços aprovados.</p></div></div>
+  ${list.length?list.map(b=>`<div class="card mb"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div><b>${esc(b.number)} — ${esc(b.clientName||'Cliente')}</b><div class="muted">${esc(b.description||'')}</div></div>
+      <div style="display:flex;gap:10px;align-items:center"><span class="badge ${STATUSES[b.status].cls}">${STATUSES[b.status].label}</span><button class="btn btn-ghost btn-sm" onclick="App.openBudget('${b.id}')">${ico('edit')} Abrir</button></div>
+    </div></div>`).join(''):`<div class="card empty">${ico('wrench')}<b>Sem serviços em andamento</b></div>`}`;
+};
+
+/* ============ FINANCEIRO ============ */
+routes.financeiro=async()=>{
+  const inc=state.transactions.filter(t=>t.type==='income').reduce((a,t)=>a+Number(t.value),0);
+  const exp=state.transactions.filter(t=>t.type==='expense').reduce((a,t)=>a+Number(t.value),0);
+  const pays=state.budgets.reduce((a,b)=>a+budgetReceived(b),0);
+  const pend=state.budgets.filter(b=>b.status!=='cancelado').reduce((a,b)=>a+Math.max(0,budgetTotal(b)-budgetReceived(b)),0);
+  const list=[...state.transactions].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  $('#view').innerHTML=`
+  <div class="page-head"><div><h2>Financeiro</h2><p>Receitas, despesas e lançamentos.</p></div><div class="head-actions"><button class="btn btn-primary" onclick="App.newTransaction('income')">${ico('plus')} Receita</button><button class="btn btn-danger" onclick="App.newTransaction('expense')">${ico('plus')} Despesa</button></div></div>
+  <div class="grid kpi-grid mb">
+    <div class="card kpi"><div class="k-top"><span class="k-label">Recebido (orçamentos)</span><span class="k-ico ico-green">${ico('money')}</span></div><div class="k-value mono">${fmtBRL(pays)}</div></div>
+    <div class="card kpi"><div class="k-top"><span class="k-label">Outras receitas</span><span class="k-ico ico-info">${ico('money')}</span></div><div class="k-value mono">${fmtBRL(inc)}</div></div>
+    <div class="card kpi"><div class="k-top"><span class="k-label">Despesas</span><span class="k-ico ico-red">${ico('trash')}</span></div><div class="k-value mono">${fmtBRL(exp)}</div></div>
+    <div class="card kpi"><div class="k-top"><span class="k-label">A receber</span><span class="k-ico ico-warn">${ico('clock')}</span></div><div class="k-value mono">${fmtBRL(pend)}</div></div>
+  </div>
+  <div class="card"><h3>Lançamentos</h3>${list.length?`<div class="table-wrap"><table class="tbl"><thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th></th></tr></thead><tbody>
+    ${list.map(t=>`<tr><td>${fmtDate(t.date)}</td><td><span class="badge ${t.type==='income'?'b-ok':'b-cancel'}">${t.type==='income'?'Receita':'Despesa'}</span></td><td>${esc(t.description)}</td><td>${esc(t.category||'—')}</td><td class="num mono">${fmtBRL(t.value)}</td>
+    <td class="actions"><button class="btn btn-danger btn-sm" onclick="App.delTransaction('${t.id}')">${ico('trash')}</button></td></tr>`).join('')}
+  </tbody></table></div>`:`<div class="empty">${ico('receipt')}<b>Sem lançamentos</b></div>`}</div>`;
+};
+App.newTransaction=type=>{
+  const body=`<div class="form-grid">
+    ${fieldHTML({label:'Data',name:'date',value:todayISO(),type:'date'})}
+    ${fieldHTML({label:'Valor (R$)',name:'value',type:'number',step:'0.01'})}
+    ${fieldHTML({label:'Categoria',name:'category',value:type==='income'?'Serviços':'Materiais'})}
+    <div class="field full"><label>Descrição</label><input data-f="description"></div>
+  </div>`;
+  const mo=openModal({title:type==='income'?'Nova receita':'Nova despesa',body,foot:`<button class="btn btn-ghost" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" id="tr-save">${ico('check')} Salvar</button>`});
+  $('#tr-save').onclick=async()=>{
+    const d=collectForm(mo.root);const v=parseBRL(d.value);if(!v){toast('Informe o valor.','err');return;}
+    await dbPut('transactions',{id:uid(),type,value:v,date:d.date||todayISO(),category:d.category,description:d.description||'',createdAt:nowISO()});
+    await reloadData();closeModal();toast('Lançamento salvo.');render();
+  };
+};
+App.delTransaction=id=>{confirmModal('Excluir lançamento?',async()=>{await dbDel('transactions',id);await reloadData();toast('Excluído.');render();},true);};
+
+/* ============ IA (fallback entre modelos gratuitos) ============ */
+routes.ia=async()=>{
+  const apiKey=await getSetting('geminiKey','');
+  $('#view').innerHTML=`
+  <div class="page-head"><div><h2>Assistente IA</h2><p>Consulta técnica e comercial.</p></div></div>
+  <div class="card"><div class="field"><label>Chave API Gemini</label><input id="ia-key" type="password" value="${esc(apiKey)}"><span class="hint">aistudio.google.com/app/apikey</span></div>
+  <button class="btn btn-ghost btn-sm mb" id="ia-save">Salvar chave</button>
+  <div class="chat-log" id="chat-log"><div class="chat-msg bot">Olá! Configure a chave Gemini para respostas reais.</div></div>
+  <div class="chat-input"><textarea id="chat-in" placeholder="Pergunte…"></textarea><button class="btn btn-primary" id="chat-send">${ico('share')} Enviar</button></div></div>`;
+  const log=$('#chat-log');
+  $('#ia-save').onclick=async()=>{await setSetting('geminiKey',$('#ia-key').value.trim());toast('Chave salva.');};
+  $('#chat-send').onclick=async()=>{
+    const q=$('#chat-in').value.trim();if(!q)return;
+    const key=await getSetting('geminiKey','');
+    log.innerHTML+=`<div class="chat-msg user">${esc(q)}</div>`;$('#chat-in').value='';log.scrollTop=log.scrollHeight;
+    if(!key){log.innerHTML+=`<div class="chat-msg bot">Sem chave API, não posso gerar respostas. Configure acima.</div>`;return;}
+    const loadId='ia-load-'+Date.now();
+    log.innerHTML+=`<div class="chat-msg bot" id="${loadId}">Pensando…</div>`;log.scrollTop=log.scrollHeight;
+
+    // FALLBACK: 4 modelos gratuitos em ordem de capacidade
+    const models=['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-2.5-flash-lite'];
+    let lastError='Nenhum modelo respondeu.';
+
+    for(const model of models){
+      try{
+        const response=await fetchWithTimeout(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+          {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+           body:JSON.stringify({contents:[{role:'user',parts:[{text:`Você é um assistente para eletricistas. Responda de forma técnica e objetiva, sempre lembrando que não substitui projeto/responsabilidade técnica. Pergunta: ${q}`}]}]})},
+          25000
+        );
+
+        // 503 = modelo sobrecarregado → tenta o próximo
+        if(response.status===503){
+          lastError=`${model} sobrecarregado, tentando próximo...`;
+          document.getElementById(loadId).textContent=lastError;
+          continue;
+        }
+
+        if(!response.ok){const errText=await response.text();throw new Error(`${model}: ${response.status} - ${errText.slice(0,150)}`);}
+
+        const j=await response.json();
+        const txt=j.candidates?.[0]?.content?.parts?.[0]?.text||'Sem resposta do modelo.';
+        document.getElementById(loadId).textContent=txt;log.scrollTop=log.scrollHeight;return;
+      }catch(err){lastError=err.message;}
+    }
+    const el=document.getElementById(loadId);if(el)el.textContent=`Erro em todos os modelos. Último: ${lastError}`;
+    log.scrollTop=log.scrollHeight;
+  };
+};
+
+/* ============ CONFIG ============ */
+routes.config=async()=>{
+  const p=state.professional||{};
+  $('#view').innerHTML=`
+  <div class="page-head"><div><h2>Configurações</h2><p>Padrões e backup.</p></div></div>
+  <div class="card"><h3>Padrões</h3>
+    <div class="form-grid">
+      ${fieldHTML({label:'Validade padrão (dias)',name:'cfgValidity',value:p.validityDays||10,type:'number'})}
+      ${fieldHTML({label:'Margem padrão (%)',name:'cfgMargin',value:p.defaultMargin||20,type:'number'})}
+    </div>
+    <div class="field"><label>Condições de pagamento padrão</label><textarea id="cfg-pay">${esc(p.paymentTerms||DEFAULT_PAYMENT)}</textarea></div>
+    <button class="btn btn-primary" id="cfg-save">${ico('check')} Salvar</button>
+  </div>
+  <div class="card mt"><h3>Backup</h3>
+    <div class="head-actions">
+      <button class="btn btn-ghost" id="cfg-export">${ico('download')} Exportar JSON</button>
+      <button class="btn btn-ghost" id="cfg-import">${ico('upload')} Importar JSON</button>
+      <input type="file" id="cfg-file" accept="application/json" style="display:none">
+      <button class="btn btn-danger" id="cfg-reset">${ico('trash')} Limpar dados</button>
+    </div>
+  </div>`;
+  $('#cfg-save').onclick=async()=>{
+    const v=Number($('#view [data-f="cfgValidity"]').value)||10;
+    const m=Number($('#view [data-f="cfgMargin"]').value)||20;
+    await dbPut('professional',{...p,id:'me',validityDays:v,defaultMargin:m,paymentTerms:$('#cfg-pay').value,updatedAt:nowISO()});
+    await reloadData();toast('Salvo.');
+  };
+  $('#cfg-export').onclick=async()=>{
+    const dump={professional:state.professional,clients:state.clients,materials:state.materials,budgets:state.budgets,transactions:state.transactions,prices:state.prices,exportedAt:nowISO()};
+    const blob=new Blob([JSON.stringify(dump,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='eletricista-pro-backup-'+todayISO()+'.json';a.click();
+  };
+  $('#cfg-import').onclick=()=>$('#cfg-file').click();
+  $('#cfg-file').onchange=e=>{
+    const f=e.target.files[0];if(!f)return;const r=new FileReader();
+    r.onload=async ev=>{
+      try{
+        const d=JSON.parse(ev.target.result);
+        for(const k of ['clients','materials','budgets','transactions','prices'])if(d[k])for(const o of d[k])await dbPut(k,o);
+        if(d.professional)await dbPut('professional',d.professional);
+        await reloadData();refreshTopUser();toast('Backup importado.');render();
+      }catch{toast('Arquivo inválido.','err');}
+    };r.readAsText(f);
+  };
+  $('#cfg-reset').onclick=()=>confirmModal('Apagar TODOS os dados locais?',async()=>{
+    for(const s of STORES)await dbClear(s);
+    await reloadData();refreshTopUser();toast('Dados apagados.');go('dashboard');
+  },true);
+};
+
+/* ============ INIT ============ */
+(async function init(){
+  await applyTheme(await getSetting('theme','light'));
+  mountNav();mountTopbar();
+  await reloadData();
+  refreshTopUser();
+  await render();
+})();
+</script>
+</body>
+</html>
